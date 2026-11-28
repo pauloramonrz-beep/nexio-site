@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611282045"></script>
-<script src="/assets/auth.js?v=202611282045"></script>
-<script src="/assets/sync.js?v=202611282045"></script>
-<script src="/assets/explorer.js?v=202611282045"></script>
-<script src="/assets/fin-export.js?v=202611282045"></script>
-<script src="/assets/blog.js?v=202611282045"></script>
-<script src="/assets/analise.js?v=202611282045"></script>
-<script src="/assets/relatorios.js?v=202611282045"></script>
-<script src="/assets/nfse.js?v=202611282045"></script>
+<script src="/assets/store.js?v=202611282102"></script>
+<script src="/assets/auth.js?v=202611282102"></script>
+<script src="/assets/sync.js?v=202611282102"></script>
+<script src="/assets/explorer.js?v=202611282102"></script>
+<script src="/assets/fin-export.js?v=202611282102"></script>
+<script src="/assets/blog.js?v=202611282102"></script>
+<script src="/assets/analise.js?v=202611282102"></script>
+<script src="/assets/relatorios.js?v=202611282102"></script>
+<script src="/assets/nfse.js?v=202611282102"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -85,7 +85,7 @@ function loginDemo(){
 
 /* ---------- LAYOUT ---------- */
 function shell(active,html){
-  var nav=([['painel','Painel',0],['clientes','Clientes',newDocs()],['processos','Processos',0],['contabil','Controle contábil',0],['documentos','Documentos',0],['mensagens','Mensagens',unread()],['comunicacoes','Comunicações',0],['lote','Guias em lote',0],['notificacoes','Notificações',0],['lgpd','Privacidade (LGPD)',(db.lgpd||[]).filter(function(r){return r.status!=='concluida';}).length],['agenda','Agenda da equipe',0],['obrigacoes','Obrigações',0]]);
+  var nav=([['painel','Painel',0],['clientes','Clientes',newDocs()],['processos','Processos',0],['contabil','Controle contábil',0],['documentos','Documentos',0],['mensagens','Mensagens',unread()],['comunicacoes','Comunicações',0],['lote','Guias em lote',0],['notificacoes','Notificações',0],['lgpd','Privacidade (LGPD)',(db.lgpd||[]).filter(function(r){return r.status!=='concluida';}).length],['agenda','Agenda da equipe',0]]);
   root.innerHTML='<div class="app"><aside class="side"><a class="logo" href="#/painel"><img src="/assets/logo-nexio-branco.png" alt="NEXIO Inteligência Contábil" style="width:150px;max-width:100%;display:block"></a><div class="role">Painel da equipe</div>'+NX.sideToggleHTML()+
   nav.map(function(n){return '<a class="nav" href="#/'+n[0]+'"'+(active===n[0]?' aria-current="page"':'')+'>'+n[1]+(n[2]?'<span class="cnt">'+n[2]+'</span>':'')+'</a>';}).join('')+
   '<div class="foot"><span>'+e(S.user.nome)+'</span>'+(S.user.real?'<a href="/portal/" target="_blank" rel="noopener">Abrir portal do cliente</a>':'<a href="/portal/demo/" target="_blank" rel="noopener">Ver portal do cliente (demo)</a><a href="#" id="reset">Restaurar dados de exemplo</a>')+'<a href="#" id="logout">Sair</a></div></aside><main class="main">'+html+'</main></div>';
@@ -96,6 +96,51 @@ function shell(active,html){
 function head(t,sub,right){return '<div class="page-h"><div><h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div><div class="row">'+(right||'')+(S.user&&S.user.real?'':'<span class="badge-proto">Protótipo</span>')+'</div></div>';}
 
 /* ---------- PAINEL ---------- */
+/* ---------- PAINEL: obrigações do mês (aviso ao cliente → guias → declarações) ---------- */
+var OBM={q:'',f:''};
+var OBM_GUIA=/\b(DAS|DARF|DAE|GPS|INSS|FGTS|ISS|ICMS|IRRF|IRPJ|CSLL|PIS|COFINS|DIFAL|guia|parcelamento|taxa|TFF|alvar[áa])\b/i;
+function obmTipo(t){return OBM_GUIA.test(t.titulo||'')?'guia':'decl';}
+function obmTarefas(c,mes){return (db.tasks||[]).filter(function(t){return t.tipo==='cliente'&&t.cliente===c.id&&String(t.venc||'').slice(0,7)===mes;}).sort(function(a,b){return a.venc<b.venc?-1:a.venc>b.venc?1:0;});}
+function obmAviso(c,mes){return (db.avisos||[]).filter(function(a){return a.tipo==='obrigMes'&&a.mes===mes&&a.clientes.indexOf(c.id)>-1;}).sort(function(a,b){return (a.em||'')<(b.em||'')?1:-1;})[0];}
+function obmLista(c,mes){var vis={},itens=[];obmTarefas(c,mes).forEach(function(t){var k=t.venc+'|'+t.titulo;if(vis[k])return;vis[k]=1;itens.push({d:t.venc,t:t.titulo,g:obmTipo(t)==='guia'});});
+  NX.obligationsFor(db,c.id,mes).forEach(function(o){var k=o.data+'|'+o.titulo;if(vis[k]||itens.some(function(x){return x.t===o.titulo;}))return;vis[k]=1;itens.push({d:o.data,t:o.titulo,g:OBM_GUIA.test(o.titulo)});});
+  return itens.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});}
+var OBM_MODELO='Olá, {contato}!\n\nEstas são as obrigações da {empresa} com vencimento em {mes}:\n\n{lista}\n\nAs guias serão enviadas aqui no portal assim que estiverem prontas, sempre antes do vencimento, e as declarações serão entregues no decorrer do mês. Você recebe um aviso a cada envio.\n\nSe houver algo a informar (funcionários, faturamento, despesas ou notas fora do portal), envie até o dia 5.\n\nEquipe NEXIO';
+function obmTexto(c,mes,modelo){var L=obmLista(c,mes),lista=L.length?L.map(function(x){return '• '+NX.fdate(x.d).slice(0,5)+' — '+x.t+(x.g?' (guia)':'');}).join('\n'):'• Nenhuma obrigação com vencimento neste mês.';
+  var ct=c.resp?String(c.resp).trim().split(' ')[0]:'';return (modelo||db.obmModelo||OBM_MODELO).replace(ct?/\{contato\}/g:/,?\s*\{contato\}/g,ct).replace(/\{empresa\}/g,c.fantasia||c.nome).replace(/\{mes\}/g,NX.monthLabel(mes)).replace(/\{lista\}/g,lista);}
+function obmEnviar(cs,mes,modelo){var fim=(function(){var p=mes.split('-');return mes+'-'+String(new Date(+p[0],+p[1],0).getDate()).padStart(2,'0');})(),n=0;db.avisos=db.avisos||[];
+  cs.forEach(function(c){db.avisos.push({id:NX.uid(),tipo:'obrigMes',mes:mes,titulo:'Obrigações de '+NX.monthLabel(mes),texto:obmTexto(c,mes,modelo),clientes:[c.id],criado:NX.today(),em:new Date().toISOString(),expira:fim,por:S.user.nome,lidos:{}});n++;});
+  if(modelo)db.obmModelo=modelo;logEq('Enviou aviso das obrigações do mês',NX.fcomp(mes)+' · '+n+' cliente(s)',cs.length===1?cs[0].id:null);persist();return n;}
+function obmDlg(cs,mes){var c0=cs[0];openDlg('<h2>Aviso das obrigações de '+NX.monthLabel(mes)+'</h2><p class="help" style="margin-top:-4px">'+(cs.length>1?'Vai para <b>'+cs.length+' clientes</b>, cada um com a própria lista de obrigações e datas.':'Para <b>'+e(c0.nome)+'</b>.')+' Aparece em destaque no portal do cliente, com confirmação de leitura.</p>'+
+  '<label>Modelo da mensagem <small style="color:var(--muted)">(use {contato}, {empresa}, {mes} e {lista})</small><textarea name="m" rows="10">'+e(db.obmModelo||OBM_MODELO)+'</textarea></label><label>Prévia para '+e(c0.nome)+'<textarea id="obmprev" rows="10" readonly style="background:var(--soft,#F3EFEC)"></textarea></label>'+(cs.some(function(c){return !obmLista(c,mes).length;})?'<p class="help" style="color:var(--bad)">Atenção: '+cs.filter(function(c){return !obmLista(c,mes).length;}).length+' cliente(s) sem obrigações no mês. Gere as demandas em Processos antes de enviar.</p>':''),
+  function(fd){var n=obmEnviar(cs,mes,String(fd.get('m')));NX.toast('Aviso enviado para '+n+' cliente(s).');painel();return true;});
+  var ta=document.querySelector('#dlgForm [name=m]'),pv=document.getElementById('obmprev'),up=function(){pv.value=obmTexto(c0,mes,ta.value);};ta.addEventListener('input',up);up();}
+function painelObrig(){var mes=S.month||NX.ym(),t=NX.today(),cs=myClients().filter(cliAtivo),q=OBM.q.toLowerCase();ensureProc();
+  var ev=NX.obligationsFor(db,'__none__',mes).map(function(o){return {data:o.data,titulo:o.titulo};}),agg={};
+  (db.tasks||[]).forEach(function(x){if(x.tipo!=='cliente'||String(x.venc||'').slice(0,7)!==mes)return;var k=x.venc+'|'+x.titulo;agg[k]=agg[k]||{d:x.venc,t:x.titulo,n:0,ok:0};agg[k].n++;if(x.status==='ok')agg[k].ok++;});
+  Object.keys(agg).forEach(function(k){var a=agg[k];if(ev.some(function(x){return x.data===a.d&&x.titulo===a.t;}))return;ev.push({data:a.d,titulo:a.t+' ('+a.ok+'/'+a.n+')',cls:a.ok===a.n?'ok':a.d<t?'bad':''});});
+  var rows=cs.map(function(c){var T=obmTarefas(c,mes),G=T.filter(function(x){return obmTipo(x)==='guia';}),D=T.filter(function(x){return obmTipo(x)!=='guia';}),av=obmAviso(c,mes),gO=G.filter(function(x){return x.status==='ok';}).length,dO=D.filter(function(x){return x.status==='ok';}).length,lt=T.filter(late).length;
+    var sit=!T.length?['Sem demandas','']:!av?['Falta o aviso','warn']:(gO===G.length&&dO===D.length)?['Concluído','ok']:lt?['Com atraso','bad']:['Em andamento','info'];return {c:c,T:T,G:G,D:D,av:av,gO:gO,dO:dO,lt:lt,sit:sit};});
+  var semAv=rows.filter(function(r){return !r.av&&r.T.length;}),conc=rows.filter(function(r){return r.sit[0]==='Concluído';}).length;
+  var vis=rows.filter(function(r){return (!q||(r.c.nome+' '+cliCod(r.c)).toLowerCase().indexOf(q)>-1)&&(!OBM.f||r.sit[0]===OBM.f);});
+  var bar=function(o,n){return n?'<div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="flex:1;height:8px;min-width:70px"><i style="width:'+Math.round(o/n*100)+'%;background:'+(o===n?'var(--ok)':'var(--blue2)')+'"></i></div><b style="font-size:13px;white-space:nowrap">'+o+'/'+n+'</b></div>':'<span style="color:var(--muted)">—</span>';};
+  var html='<section class="card" style="margin-bottom:18px" id="obmsec"><div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:10px"><div><h2 style="margin:0">Obrigações do mês</h2><p class="help" style="margin:4px 0 0">1º aviso ao cliente com as datas · 2º envio das guias · 3º entrega das declarações. Os vencimentos de '+NX.monthLabel(mes)+' são da competência '+NX.fcomp(NX.shiftMonth(mes,-1))+'.</p></div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><div class="cal-nav"><button class="btn b-line" id="obmp" aria-label="Mês anterior">‹</button><strong>'+(function(x){return x.charAt(0).toUpperCase()+x.slice(1);})(NX.monthLabel(mes))+'</strong><button class="btn b-line" id="obmn" aria-label="Próximo mês">›</button></div><a class="btn b-line" href="#/obrigacoes">Obrigações gerais</a></div></div>'+
+    '<div class="fkg" style="margin-top:12px">'+cmKpi('1º Aviso enviado',(rows.length-semAv.length-rows.filter(function(r){return !r.T.length;}).length)+' de '+rows.filter(function(r){return r.T.length;}).length,semAv.length?'#B45309':'var(--ok)',semAv.length?semAv.length+' cliente(s) sem aviso':'todos avisados')+cmKpi('2º Guias enviadas',rows.reduce(function(a,r){return a+r.gO;},0)+' de '+rows.reduce(function(a,r){return a+r.G.length;},0),'var(--blue2)')+cmKpi('3º Declarações entregues',rows.reduce(function(a,r){return a+r.dO;},0)+' de '+rows.reduce(function(a,r){return a+r.D.length;},0),'#7B3FE4')+cmKpi('Clientes concluídos',conc+' de '+rows.filter(function(r){return r.T.length;}).length,'var(--ok)',rows.filter(function(r){return r.lt;}).length+' com atraso')+'</div>'+
+    '<div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px"><label style="flex:1;min-width:160px">Buscar cliente<input id="obmq" value="'+e(OBM.q)+'" placeholder="Nome ou número"></label><label>Situação<select id="obmf"><option value="">Todas</option>'+['Falta o aviso','Em andamento','Com atraso','Concluído','Sem demandas'].map(function(x){return '<option'+(OBM.f===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>'+(semAv.length?'<button class="btn b-blue" id="obmall">Enviar aviso para '+semAv.length+' cliente(s)</button>':'')+'<button class="btn b-line" id="obmpdf">PDF</button><button class="btn b-line" id="obmxls">Excel</button></div>'+
+    '<div class="tbl" style="max-height:520px;overflow:auto"><table><thead><tr><th>Cliente</th><th>1º Aviso</th><th>2º Guias</th><th>3º Declarações</th><th>Situação</th></tr></thead><tbody>'+(vis.length?vis.map(function(r){return '<tr><td><a href="#/clientes/'+r.c.id+'" style="font-weight:700">'+e(r.c.nome)+'</a><small style="display:block;color:var(--muted)">Nº '+cliCod(r.c)+' · '+r.T.length+' obrigação(ões)</small></td><td style="white-space:nowrap">'+(r.av?'<span style="color:var(--ok)">✓ '+NX.fdate(r.av.criado).slice(0,5)+'</span>'+(r.av.lidos&&r.av.lidos[r.c.id]?'<small style="display:block;color:var(--muted)">lido</small>':'<small style="display:block;color:var(--muted)">não lido</small>')+' <button class="btn b-text" data-obmr="'+r.c.id+'" style="padding:0;min-height:0;font-size:12px">reenviar</button>':(r.T.length?'<button class="btn b-line" data-obme="'+r.c.id+'" style="min-height:0;padding:4px 10px">Enviar aviso</button>':'<a class="btn b-text" href="#/processos" style="font-size:12px">gerar demandas</a>'))+'</td><td>'+bar(r.gO,r.G.length)+'</td><td>'+bar(r.dO,r.D.length)+'</td><td><span class="tag '+r.sit[1]+'">'+r.sit[0]+'</span>'+(r.lt?'<small style="display:block;color:var(--bad)">'+r.lt+' atrasada(s)</small>':'')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">Nenhum cliente.</td></tr>')+'</tbody></table></div>'+
+    '<p class="help" style="margin-top:6px">Guias e declarações seguem a situação das demandas em Processos (concluem sozinhas quando o documento é enviado ao cliente).</p></div><h3 style="margin:18px 0 8px;font-size:16px">Calendário de '+NX.monthLabel(mes)+' <small style="color:var(--muted);font-weight:500">(entre parênteses: clientes concluídos / total)</small></h3>'+NX.calendarHTML(mes,ev)+'</section>';
+  var main=root.querySelector('.main');if(!main)return;var k=main.querySelector('.kpis');if(k)k.insertAdjacentHTML('afterend',html);else main.insertAdjacentHTML('beforeend',html);
+  var g=function(id){return document.getElementById(id);};
+  g('obmp').onclick=function(){S.month=NX.shiftMonth(mes,-1);painel();};g('obmn').onclick=function(){S.month=NX.shiftMonth(mes,1);painel();};
+  g('obmq').onchange=function(ev){var v=ev.target.value;if(OBM.q===v)return;OBM.q=v;setTimeout(painel,0);};g('obmf').onchange=function(ev){OBM.f=ev.target.value;painel();};
+  if(g('obmall'))g('obmall').onclick=function(){obmDlg(semAv.map(function(r){return r.c;}),mes);};
+  root.querySelectorAll('[data-obme],[data-obmr]').forEach(function(b){b.onclick=function(){var c=cli(b.getAttribute('data-obme')||b.getAttribute('data-obmr'));if(c)obmDlg([c],mes);};});
+  var cols=[{t:'Nº'},{t:'Cliente'},{t:'Obrigações',r:1},{t:'Aviso'},{t:'Guias',r:1},{t:'Declarações',r:1},{t:'Atrasadas',r:1},{t:'Situação'}],xr=vis.map(function(r){return [cliCod(r.c),r.c.nome,String(r.T.length),r.av?'Enviado '+NX.fdate(r.av.criado)+(r.av.lidos&&r.av.lidos[r.c.id]?' (lido)':' (não lido)'):'Pendente',r.gO+'/'+r.G.length,r.dO+'/'+r.D.length,String(r.lt),r.sit[0]];});
+  g('obmpdf').onclick=function(){NXR.pdf({titulo:'Obrigações de '+NX.monthLabel(mes)+' — NEXIO',sub:'Aviso ao cliente, guias e declarações · competência '+NX.fcomp(NX.shiftMonth(mes,-1)),orient:'paisagem',cols:cols,rows:xr,resumo:[['Avisos pendentes',String(semAv.length)],['Guias',rows.reduce(function(a,r){return a+r.gO;},0)+'/'+rows.reduce(function(a,r){return a+r.G.length;},0)],['Declarações',rows.reduce(function(a,r){return a+r.dO;},0)+'/'+rows.reduce(function(a,r){return a+r.D.length;},0)],['Concluídos',String(conc)]],por:S.user.nome,cls:function(i,v){return i===7?(v==='Concluído'?'ok':v==='Com atraso'?'bad':v==='Falta o aviso'?'warn':''):'';}});};
+  g('obmxls').onclick=function(){NXR.xlsx('Obrigacoes_'+mes,cols.map(function(c){return c.t;}),xr,'Obrigações');};}
+
 function painel(){
   var t=NX.today(),in7=new Date();in7.setDate(in7.getDate()+7);in7=in7.toISOString().slice(0,10);
   var VV=vencidosInfo(),guias=db.files.filter(function(f){return guiaAberta(f);});
@@ -117,7 +162,7 @@ function painel(){
   VV.cert.map(function(c){return '<div class="list-item"><div><b><span class="tag bad">Certificado digital</span> '+e(c.nome)+'</b><small>venceu em '+NX.fdate(c.cert.validade)+'</small></div><a class="btn b-text" href="#/licencas">Abrir</a></div>';}).join('')+
   db.clients.filter(function(c){return unread(c.id)||newDocs(c.id);}).map(function(c){return '<div class="list-item"><div><b>'+e(c.nome)+'</b><small>'+(unread(c.id)?unread(c.id)+' mensagem(ns) nova(s) ':'')+(newDocs(c.id)?newDocs(c.id)+' documento(s) enviado(s)':'')+'</small></div><a class="btn b-text" href="#/clientes/'+c.id+'">Abrir</a></div>';}).join('')+
   '<p class="help" style="margin-top:12px">'+naoVistas+' arquivo(s) enviados pela equipe ainda não foram abertos pelos clientes.</p></section></div>';
-  shell('painel',h);
+  shell('painel',h);try{painelObrig();}catch(err){console.error(err);}
 }
 
 /* ---------- CLIENTES ---------- */
@@ -280,11 +325,8 @@ function tabObrigCal(c,el){
   var own=db.obligations.filter(function(o){return o.cliente===c.id;});
   var ev=NX.obligationsFor(db,c.id,S.month).map(function(o){return {data:o.data,titulo:o.titulo};});
   db.files.forEach(function(f){if(f.cliente===c.id&&!f.deleted&&(f.tipo==='Guia'||f.tipo==='Honorários'||f.cal===true)&&f.cal!==false&&f.venc&&f.venc.slice(0,7)===S.month)ev.push({data:f.venc,titulo:(f.tipo==='Honorários'?'Honorários: ':'Guia: ')+f.titulo,cls:NX.statusOf(f).c==='ok'?'ok':NX.statusOf(f).c==='bad'?'bad':''});});
-  el.innerHTML='<div class="row between" style="margin-bottom:6px"><div class="cal-nav"><button class="btn b-line" id="pm" aria-label="Mês anterior">‹</button><strong>'+NX.monthLabel(S.month)+'</strong><button class="btn b-line" id="nm" aria-label="Próximo mês">›</button></div><button class="btn b-blue" id="addo">+ Obrigação deste cliente</button></div>'+
-  NX.calendarHTML(S.month,ev)+'<h3 style="margin:22px 0 8px;font-size:16px">Obrigações específicas deste cliente</h3>'+
-  (own.length?own.map(function(o){return '<div class="list-item"><div><b>'+e(o.titulo)+'</b><small>'+(o.recorrente?'Todo dia '+o.dia:'Em '+NX.fdate(o.data))+(o.desc?' · '+e(o.desc):'')+'</small></div><button class="btn b-danger" data-ro="'+o.id+'">Remover</button></div>';}).join(''):'<p class="help">Nenhuma. As obrigações gerais (aba Obrigações no menu) valem para todos os clientes.</p>');
-  document.getElementById('pm').onclick=function(){S.month=NX.shiftMonth(S.month,-1);clientes(c.id);};
-  document.getElementById('nm').onclick=function(){S.month=NX.shiftMonth(S.month,1);clientes(c.id);};
+  el.innerHTML='<div class="row between" style="margin-bottom:6px;align-items:center"><h3 style="margin:0;font-size:16px">Obrigações específicas deste cliente</h3><button class="btn b-blue" id="addo">+ Obrigação deste cliente</button></div><p class="help" style="margin:0 0 8px">O calendário do mês, o aviso ao cliente e o andamento de guias e declarações ficam no <a href="#/painel">Painel</a>.</p>'+
+  (own.length?own.map(function(o){return '<div class="list-item"><div><b>'+e(o.titulo)+'</b><small>'+(o.recorrente?'Todo dia '+o.dia:'Em '+NX.fdate(o.data))+(o.desc?' · '+e(o.desc):'')+'</small></div><button class="btn b-danger" data-ro="'+o.id+'">Remover</button></div>';}).join(''):'<p class="help">Nenhuma. As obrigações gerais (Painel › Obrigações gerais) valem para todos os clientes.</p>');
   document.getElementById('addo').onclick=function(){oblDialog(c.id);};
   el.onclick=function(ev2){var id=ev2.target.getAttribute('data-ro');if(id){db.obligations=db.obligations.filter(function(o){return o.id!==id;});persist();clientes(c.id);}};
 }
@@ -543,11 +585,8 @@ function mensagens(){
 function obrigacoes(){
   var gen=db.obligations.filter(function(o){return o.cliente==='*';});
   var ev=NX.obligationsFor(db,'__none__',S.month);
-  shell('obrigacoes',head('Obrigações','Calendário geral: as obrigações cadastradas aqui aparecem para todos os clientes.','<button class="btn b-blue" id="addo">+ Obrigação geral</button>')+
-  '<section class="card"><div class="cal-nav"><button class="btn b-line" id="pm" aria-label="Mês anterior">‹</button><strong>'+NX.monthLabel(S.month)+'</strong><button class="btn b-line" id="nm" aria-label="Próximo mês">›</button></div>'+NX.calendarHTML(S.month,ev)+'</section>'+
+  shell('painel',head('Obrigações gerais','As obrigações cadastradas aqui aparecem para todos os clientes (no calendário do Painel e no portal).','<a class="btn b-line" href="#/painel">Voltar ao Painel</a><button class="btn b-blue" id="addo">+ Obrigação geral</button>')+
   '<section class="card"><h2>Obrigações gerais cadastradas</h2>'+(gen.length?gen.map(function(o){return '<div class="list-item"><div><b>'+e(o.titulo)+'</b><small>'+(o.recorrente?'Mensal, todo dia '+o.dia:'Em '+NX.fdate(o.data))+(o.desc?' · '+e(o.desc):'')+'</small></div><button class="btn b-danger" data-ro="'+o.id+'">Remover</button></div>';}).join(''):'<p class="empty">Nenhuma obrigação geral.</p>')+'</section>');
-  document.getElementById('pm').onclick=function(){S.month=NX.shiftMonth(S.month,-1);obrigacoes();};
-  document.getElementById('nm').onclick=function(){S.month=NX.shiftMonth(S.month,1);obrigacoes();};
   document.getElementById('addo').onclick=function(){oblDialog('*');};
   root.querySelector('.main').addEventListener('click',function(ev2){var id=ev2.target.getAttribute('data-ro');if(id){db.obligations=db.obligations.filter(function(o){return o.id!==id;});persist();obrigacoes();}});
 }
