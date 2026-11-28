@@ -21,14 +21,14 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202611282045"></script>
-<script src="/assets/auth.js?v=202611282045"></script>
-<script src="/assets/sync.js?v=202611282045"></script>
-<script src="/assets/blog.js?v=202611282045"></script>
-<script src="/assets/explorer.js?v=202611282045"></script>
-<script src="/assets/analise.js?v=202611282045"></script>
-<script src="/assets/relatorios.js?v=202611282045"></script>
-<script src="/assets/nfse.js?v=202611282045"></script>
+<script src="/assets/store.js?v=202611282115"></script>
+<script src="/assets/auth.js?v=202611282115"></script>
+<script src="/assets/sync.js?v=202611282115"></script>
+<script src="/assets/blog.js?v=202611282115"></script>
+<script src="/assets/explorer.js?v=202611282115"></script>
+<script src="/assets/analise.js?v=202611282115"></script>
+<script src="/assets/relatorios.js?v=202611282115"></script>
+<script src="/assets/nfse.js?v=202611282115"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('nexio_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -55,7 +55,7 @@ function login(){NX.ensureUsers(db);persist();
 }
 function enter(id){S.cid=id;try{sessionStorage.setItem('nx_client',id);}catch(x){}location.hash='#/inicio';render();}
 
-function shell(active,html){
+function shell(active,html){var _sd=document.querySelector('.side'),_st=_sd?_sd.scrollTop:(+sessionStorage.getItem('nx_pside_st')||0);setTimeout(function(){var sd=document.querySelector('.side');if(!sd)return;sd.scrollTop=_st;sd.addEventListener('scroll',function(){try{sessionStorage.setItem('nx_pside_st',sd.scrollTop);}catch(_){}},{passive:true});},0);
   var c=me(),nav=[['inicio','Início',0],['arquivos','Documentos',novos()],['calendario','Obrigações',0],['notas','Notas fiscais',0],['financeiro','Controle financeiro',0],['analise','Análise do negócio',0],['contrato','Contrato e faturas',0],['mensagens','Mensagens',unread()],['conteudos','Conteúdos',0]];
   root.innerHTML='<div class="app"><aside class="side"><a class="logo" href="#/inicio"><img src="/assets/logo-nexio-branco.png" alt="NEXIO Inteligência Contábil" style="width:150px;max-width:100%;display:block"></a><div class="role">Portal do cliente</div>'+NX.sideToggleHTML()+
   nav.map(function(n){return '<a class="nav" href="#/'+n[0]+'"'+(active===n[0]?' aria-current="page"':'')+'>'+n[1]+(n[2]?'<span class="cnt">'+n[2]+'</span>':'')+'</a>';}).join('')+
