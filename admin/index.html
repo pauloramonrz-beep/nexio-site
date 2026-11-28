@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611282137"></script>
-<script src="/assets/auth.js?v=202611282137"></script>
-<script src="/assets/sync.js?v=202611282137"></script>
-<script src="/assets/explorer.js?v=202611282137"></script>
-<script src="/assets/fin-export.js?v=202611282137"></script>
-<script src="/assets/blog.js?v=202611282137"></script>
-<script src="/assets/analise.js?v=202611282137"></script>
-<script src="/assets/relatorios.js?v=202611282137"></script>
-<script src="/assets/nfse.js?v=202611282137"></script>
+<script src="/assets/store.js?v=202611282147"></script>
+<script src="/assets/auth.js?v=202611282147"></script>
+<script src="/assets/sync.js?v=202611282147"></script>
+<script src="/assets/explorer.js?v=202611282147"></script>
+<script src="/assets/fin-export.js?v=202611282147"></script>
+<script src="/assets/blog.js?v=202611282147"></script>
+<script src="/assets/analise.js?v=202611282147"></script>
+<script src="/assets/relatorios.js?v=202611282147"></script>
+<script src="/assets/nfse.js?v=202611282147"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -44,7 +44,26 @@ function route(){return (location.hash.replace('#/','')||'painel').split('/');}
 /* ---------- LOGIN (real, Supabase) ---------- */
 var DEMO=/[?&]demo=1/.test(location.search);
 function loginBox(inner){root.innerHTML='<div class="login"><div class="box" style="max-width:440px"><a class="logo" href="/"><img src="/assets/logo-nexio.png" alt="NEXIO Inteligência Contábil" style="height:58px;display:block"></a>'+inner+'</div></div>';}
-function entrarComPerfil(p){if(p&&p.tipo==='cliente'){location.replace('/portal/');return;}if(!p||p.tipo!=='equipe'||!p.ativo){NXA.sair();loginBox('<h1>Acesso não liberado</h1><p class="help" style="font-size:15px;color:var(--ink)">Seu usuário ainda não tem acesso ao Painel da Equipe. Fale com o Administrador.</p><button class="btn b-blue" onclick="location.href=\'/admin/\'">Voltar</button>');return;}
+/* ---------- verificação em duas etapas (TOTP) obrigatória para a equipe ---------- */
+function mfaGate(p,next){var M=NXA.sb.auth.mfa;if(!M||!M.getAuthenticatorAssuranceLevel){next(p);return;}
+  M.getAuthenticatorAssuranceLevel().then(function(r){var d=r.data||{};if(d.currentLevel==='aal2'){next(p);return;}
+    M.listFactors().then(function(f){var all=(f.data&&f.data.all)||[],ok=all.filter(function(x){return x.factor_type==='totp'&&x.status==='verified';});
+      if(ok.length)mfaDesafio(ok[0],p,next);else mfaCadastro(all.filter(function(x){return x.status!=='verified';}),p,next);});},function(){next(p);});}
+function mfaSair(){return '<p class="help" style="margin-top:10px"><a href="#" id="mfsai">Sair e entrar com outra conta</a></p>';}
+function mfaBindSair(){var a=document.getElementById('mfsai');if(a)a.onclick=function(ev){ev.preventDefault();NXA.sair().then(function(){location.reload();});};}
+function mfaDesafio(fa,p,next){loginBox('<h1>Verificação em duas etapas</h1><p class="help" style="font-size:15px;color:var(--ink)">Abra o aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) e digite o código de 6 dígitos da NEXIO.</p><form id="mff"><label>Código<input id="mfc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label><button class="btn b-blue" type="submit">Confirmar</button><p class="help" id="mfe" role="alert" style="color:var(--bad)"></p></form>'+mfaSair());mfaBindSair();
+  var i=document.getElementById('mfc');i.focus();document.getElementById('mff').onsubmit=function(ev){ev.preventDefault();var er=document.getElementById('mfe');er.textContent='Conferindo…';
+    NXA.sb.auth.mfa.challengeAndVerify({factorId:fa.id,code:i.value.replace(/\D/g,'')}).then(function(r){if(r.error){er.textContent='Código incorreto ou vencido. Confira a hora do celular e tente o código atual.';i.select();return;}if(NXA.acesso)NXA.acesso('Login com verificação em duas etapas');next(p);});};}
+function mfaCadastro(pend,p,next){loginBox('<h1>Ative a verificação em duas etapas</h1><p class="help">Preparando…</p>');
+  Promise.all(pend.map(function(x){return NXA.sb.auth.mfa.unenroll({factorId:x.id}).catch(function(){});})).then(function(){return NXA.sb.auth.mfa.enroll({factorType:'totp',friendlyName:'NEXIO '+new Date().toISOString().slice(0,16)});}).then(function(r){
+    if(r.error){loginBox('<h1>Verificação em duas etapas</h1><p class="help" style="font-size:15px;color:var(--ink)">Não consegui preparar o cadastro: '+e(r.error.message)+'.</p>'+mfaSair());mfaBindSair();return;}
+    var d=r.data,qr=d.totp&&d.totp.qr_code,sec=d.totp&&d.totp.secret;
+    loginBox('<h1>Ative a verificação em duas etapas</h1><p class="help" style="font-size:15px;color:var(--ink)">Para proteger os dados dos clientes, toda a equipe entra com senha <b>e</b> um código do celular. Faça uma vez só:</p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.6"><li>Instale o <b>Google Authenticator</b> ou o <b>Microsoft Authenticator</b> no celular.</li><li>No aplicativo, toque em <b>+</b> e leia o QR code abaixo.</li><li>Digite o código de 6 dígitos que aparecer.</li></ol>'+
+      (qr?'<div style="text-align:center;margin:8px 0"><img src="'+qr+'" alt="QR code para o aplicativo autenticador" style="width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line)"></div>':'')+(sec?'<p class="help" style="text-align:center">Sem câmera? Digite a chave: <code style="font-size:13px;word-break:break-all">'+e(sec)+'</code></p>':'')+
+      '<form id="mff"><label>Código do aplicativo<input id="mfc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="font-size:22px;letter-spacing:.3em;text-align:center"></label><button class="btn b-blue" type="submit">Ativar e entrar</button><p class="help" id="mfe" role="alert" style="color:var(--bad)"></p></form><p class="help" style="font-size:12px">Trocou de celular? Peça ao administrador para redefinir sua verificação.</p>'+mfaSair());mfaBindSair();
+    var i=document.getElementById('mfc');document.getElementById('mff').onsubmit=function(ev){ev.preventDefault();var er=document.getElementById('mfe');er.textContent='Conferindo…';
+      NXA.sb.auth.mfa.challengeAndVerify({factorId:d.id,code:i.value.replace(/\D/g,'')}).then(function(v){if(v.error){er.textContent='Código incorreto. Use o código que aparece agora no aplicativo.';i.select();return;}if(NXA.acesso)NXA.acesso('Ativou a verificação em duas etapas');next(p);});};});}
+function entrarComPerfil(p){if(p&&p.tipo==='equipe'&&p.ativo&&!S._mfaOk&&!DEMO){mfaGate(p,function(pp){S._mfaOk=true;entrarComPerfil(pp);});return;}if(p&&p.tipo==='cliente'){location.replace('/portal/');return;}if(!p||p.tipo!=='equipe'||!p.ativo){NXA.sair();loginBox('<h1>Acesso não liberado</h1><p class="help" style="font-size:15px;color:var(--ink)">Seu usuário ainda não tem acesso ao Painel da Equipe. Fale com o Administrador.</p><button class="btn b-blue" onclick="location.href=\'/admin/\'">Voltar</button>');return;}
   S.user={id:p.id,nome:p.nome,email:p.email,real:true};try{sessionStorage.setItem('nx_staff',JSON.stringify(S.user));}catch(x){}
   NXA.acesso('Entrou no painel');history.replaceState(null,'','/admin/#/painel');abrirReal();}
 function abrirReal(){loginBox('<h1>Painel da equipe</h1><p class="help">Carregando dados do escritório…</p>');
