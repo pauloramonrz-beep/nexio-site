@@ -217,3 +217,5 @@ button.xp-tg:hover{background:#E6ECFB}
 .xp-dropon{outline:2px dashed var(--blue2,#2344AC);outline-offset:-2px;background:var(--infob,#EEF3FF)!important;border-radius:8px}
 .xp-ck{width:auto!important;min-height:auto!important;vertical-align:middle;margin:0 4px 0 0;cursor:pointer}
 tr[draggable="true"]{cursor:grab}
+/* menu lateral fixo: rola sozinho, sem arrastar a área de conteúdo */
+@media(min-width:761px){.app{flex-wrap:nowrap;align-items:flex-start}.side{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:6px}}
