@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611282115"></script>
-<script src="/assets/auth.js?v=202611282115"></script>
-<script src="/assets/sync.js?v=202611282115"></script>
-<script src="/assets/explorer.js?v=202611282115"></script>
-<script src="/assets/fin-export.js?v=202611282115"></script>
-<script src="/assets/blog.js?v=202611282115"></script>
-<script src="/assets/analise.js?v=202611282115"></script>
-<script src="/assets/relatorios.js?v=202611282115"></script>
-<script src="/assets/nfse.js?v=202611282115"></script>
+<script src="/assets/store.js?v=202611282126"></script>
+<script src="/assets/auth.js?v=202611282126"></script>
+<script src="/assets/sync.js?v=202611282126"></script>
+<script src="/assets/explorer.js?v=202611282126"></script>
+<script src="/assets/fin-export.js?v=202611282126"></script>
+<script src="/assets/blog.js?v=202611282126"></script>
+<script src="/assets/analise.js?v=202611282126"></script>
+<script src="/assets/relatorios.js?v=202611282126"></script>
+<script src="/assets/nfse.js?v=202611282126"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -654,10 +654,13 @@ function agenda(){
   if(!A.sel)A.sel=db.staff.filter(function(s){return s.diretor;}).map(function(s){return s.id;});
   var tabs=[['trab','Minhas demandas'],['prod','Produtividade da equipe'],['dia','Reuniões do dia'],['livres','Horários livres'],['google','Google Agenda'],['equipe','Equipe']];if(!tabs.some(function(x){return x[0]===A.tab;}))A.tab='trab';
   var dlabel=new Date(A.date+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  var h=head('Agenda','Demandas do dia (recorrentes e eventuais), tempo gasto, produtividade e reuniões da equipe.','<button class="btn b-line" id="newm">+ Marcar reunião</button>')+
+  var h=head('Agenda','Demandas do dia (recorrentes e eventuais), tempo gasto, produtividade e reuniões da equipe.','<button class="btn b-line" id="agsync" title="Traz para cá os compromissos do seu Google Agenda (6 meses para trás e 12 para a frente)">↻ Google Agenda</button><button class="btn b-line" id="newm">+ Marcar reunião</button>')+
   '<section class="card"><div class="tabs" role="tablist">'+tabs.map(function(t){return '<button role="tab" data-at="'+t[0]+'" aria-selected="'+(A.tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><div id="agc"></div></section>';
   shell('agenda',h);
   document.getElementById('newm').onclick=function(){meetingDialog({data:A.date,ini:'09:00',fim:'10:00',part:A.sel.slice()});};
+  var gs=document.getElementById('agsync');if(gs){var ult=GC.sync||+(function(){try{return localStorage.getItem('nx_gc_sync');}catch(_){return 0;}})()||0;if(ult)gs.title+=' · última sincronização: '+new Date(ult).toLocaleString('pt-BR');
+    gs.onclick=function(){gs.disabled=true;gs.textContent='Sincronizando…';gcImportar().then(function(r){NX.toast('Google Agenda sincronizado: '+r.novas+' compromisso(s) novo(s), '+r.atualizadas+' atualizado(s).');agenda();},function(err){gs.disabled=false;gs.textContent='↻ Google Agenda';NX.toast('Não consegui ler o Google Agenda: '+(err&&err.message||err)+'. Libere a janela do Google (pop-up) e autorize o acesso à agenda.');});};
+    if(GC.tok&&Date.now()<GC.exp&&(!GC.sync||Date.now()-GC.sync>600000)){GC.sync=Date.now();gcImportar().then(function(r){if(r.novas||r.atualizadas)agenda();},function(){});}}
   root.querySelectorAll('[data-at]').forEach(function(b){b.onclick=function(){A.tab=b.getAttribute('data-at');agenda();};});
   var el=document.getElementById('agc');if(A.tab==='trab'){agTrab(el);return;}if(A.tab==='prod'){agProd(el);return;}
   var dayNav='<div class="row between" style="margin-bottom:14px;align-items:center"><div class="cal-nav" style="margin:0"><button class="btn b-line" id="dp" aria-label="Dia anterior">‹</button><strong style="min-width:240px">'+dlabel+'</strong><button class="btn b-line" id="dn" aria-label="Próximo dia">›</button><button class="btn b-text" id="dt">Hoje</button><label class="sr" for="dd">Data</label><input type="date" id="dd" value="'+A.date+'" style="width:auto"></div>';
@@ -1648,8 +1651,9 @@ function gcEvento(m){var c=m.cliente?cli(m.cliente):null,dt=function(h){return m
   return {summary:m.titulo+(c?' — '+c.nome:''),location:m.local||'',description:(m.pauta?'Pauta:\n'+m.pauta+'\n\n':'')+'Registro: '+location.origin+'/admin/#/reunioes/'+m.id,start:{dateTime:dt(m.ini),timeZone:'America/Manaus'},end:{dateTime:dt(m.fim),timeZone:'America/Manaus'},attendees:conv.map(function(x){return {email:x};}),conferenceData:m.gcal?undefined:{createRequest:{requestId:m.id,conferenceSolutionKey:{type:'hangoutsMeet'}}}};}
 function gcEnviar(m){var q=m.gcal?gcApi('calendars/primary/events/'+encodeURIComponent(m.gcal)+'?sendUpdates=all',{method:'PATCH',body:gcEvento(m)}):gcApi('calendars/primary/events?conferenceDataVersion=1&sendUpdates=all',{method:'POST',body:gcEvento(m)});
   return q.then(function(ev){m.gcal=ev.id;m.gcalLink=ev.htmlLink;if(ev.hangoutLink){m.meet=ev.hangoutLink;if(!m.local)m.local=ev.hangoutLink;}persist();return ev;});}
-function gcImportar(){var a=new Date();a.setDate(a.getDate()-30);var b=new Date();b.setDate(b.getDate()+60);
-  return gcApi('calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString())).then(function(j){var n=0,u=0;
+function gcImportar(){var a=new Date();a.setDate(a.getDate()-180);var b=new Date();b.setDate(b.getDate()+365);var todos=[];
+  var pag=function(tk){return gcApi('calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString())+(tk?'&pageToken='+encodeURIComponent(tk):'')).then(function(j){todos=todos.concat(j.items||[]);return j.nextPageToken&&todos.length<2500?pag(j.nextPageToken):{items:todos};});};
+  return pag('').then(function(j){var n=0,u=0;GC.sync=Date.now();try{localStorage.setItem('nx_gc_sync',String(GC.sync));}catch(_){}
     (j.items||[]).forEach(function(ev){if(!ev.start||!ev.start.dateTime||ev.status==='cancelled')return;var ini=new Date(ev.start.dateTime),fim=new Date(ev.end.dateTime),loc=function(d){var x=new Date(d.toLocaleString('en-US',{timeZone:'America/Manaus'}));return x;};
       var I=loc(ini),F=loc(fim),p2=function(n){return String(n).padStart(2,'0');},data=I.getFullYear()+'-'+p2(I.getMonth()+1)+'-'+p2(I.getDate());
       var emails=(ev.attendees||[]).map(function(x){return (x.email||'').toLowerCase();}),part=db.staff.filter(function(s){return emails.indexOf((s.email||'').toLowerCase())>-1;}).map(function(s){return s.id;});if(!part.length)part=[S.user.id];
