@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611301841"></script>
-<script src="/assets/auth.js?v=202611301841"></script>
-<script src="/assets/sync.js?v=202611301841"></script>
-<script src="/assets/explorer.js?v=202611301841"></script>
-<script src="/assets/fin-export.js?v=202611301841"></script>
-<script src="/assets/blog.js?v=202611301841"></script>
-<script src="/assets/analise.js?v=202611301841"></script>
-<script src="/assets/relatorios.js?v=202611301841"></script>
-<script src="/assets/nfse.js?v=202611301841"></script>
+<script src="/assets/store.js?v=202611301852"></script>
+<script src="/assets/auth.js?v=202611301852"></script>
+<script src="/assets/sync.js?v=202611301852"></script>
+<script src="/assets/explorer.js?v=202611301852"></script>
+<script src="/assets/fin-export.js?v=202611301852"></script>
+<script src="/assets/blog.js?v=202611301852"></script>
+<script src="/assets/analise.js?v=202611301852"></script>
+<script src="/assets/relatorios.js?v=202611301852"></script>
+<script src="/assets/nfse.js?v=202611301852"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -170,6 +170,8 @@ function clientes(id){
 }
 /* ---------- DOCUMENTOS (espelhado no Onvio Documentos) ---------- */
 var SETORES=['Fiscal','Departamento Pessoal','Contábil','Financeiro','Societário','Certidões','Notas fiscais','Enviados pelo cliente','Administrativo (interno)'];
+/* setores da equipe: os de documentos + Marketing / Comercial (este fica só no cadastro da pessoa, não é pasta de documento) */
+var SETORES_EQ=SETORES.filter(function(s){return s!=='Enviados pelo cliente';}).concat(['Marketing / Comercial']);
 var RESTRITOS=['Administrativo (interno)'];
 function setorOf(f){if(f.setor==='__custom')return 'Enviados pelo cliente';if(f.setor)return f.setor;if(f.tipo==='Nota fiscal')return 'Notas fiscais';if(f.de==='cliente')return 'Enviados pelo cliente';
   if(f.tipo==='Folha de pagamento'||/fgts|inss|folha|e-?social|dctfweb|f[ée]rias|rescis|pr[óo]-?labore/i.test(f.titulo))return 'Departamento Pessoal';
@@ -1113,7 +1115,7 @@ var PERM={admin:{docs:1,processos:1,comunic:1,clientesEdit:1,baixa:1,excluir:1,s
   analista:{docs:1,processos:1,baixa:1,status:1,obrig:1},
   atendimento:{comunic:1,clientesEdit:1},
   assistente:{docs:1}};
-function can(p){if(p==='contabil'){var s=meStaff();return can('processos')&&(!s.setor||s.setor==='Contábil');}return !!(PERM[lvl()]||{})[p];}
+function can(p){if(p==='comercial'){var l=lvl();return l==='admin'||l==='gestor'||l==='atendimento'||(meStaff()||{}).setor==='Marketing / Comercial';}if(p==='contabil'){var s=meStaff();return can('processos')&&(!s.setor||s.setor==='Contábil');}return !!(PERM[lvl()]||{})[p];}
 function myClients(){var s=meStaff(),l=lvl();if((l==='analista'||l==='assistente')&&s.carteira&&s.carteira.length)return db.clients.filter(function(c){return s.carteira.indexOf(c.id)>-1;});return db.clients;}
 function setoresVisiveis(){var s=meStaff(),l=lvl();if((l==='gestor'||l==='analista'||l==='assistente')&&s.setor)return [s.setor,'Notas fiscais','Enviados pelo cliente'];if(l==='atendimento')return ['Enviados pelo cliente'];return SETORES;}
 function logEq(acao,alvo,cliente){NX.log(db,{tipo:'equipe',quem:meStaff().nome,nivel:NX.NIV_EQ[lvl()].nome,acao:acao,alvo:alvo||'',cliente:cliente||''});}
@@ -1262,13 +1264,13 @@ function syncClientes(cb){NXA.sb.from('empresas').select('*').eq('ativo',true).o
 
 function editStaff(s,adm){var self=s.id===S.user.id,podeNivel=adm&&!self;
   openDlg('<h2>Editar dados de '+e(s.nome)+'</h2><div class="grid"><label style="grid-column:1/-1">Nome completo<input name="nome" value="'+e(s.nome)+'" required></label><label>Cargo / função<input name="cargo" value="'+e(s.cargo||'')+'" placeholder="Ex.: Contador, Analista fiscal"></label><label>Telefone / WhatsApp<input name="tel" value="'+e(s.tel||'')+'" placeholder="(11) 90000-0000"></label>'+'<label style="grid-column:1/-1">Google Agenda (e-mail ou ID da agenda)<input name="gcal" value="'+e(s.gcal||'')+'" placeholder="ex.: nome@gmail.com"></label>'+
-    (adm?'<label>Nível<select name="nivel"'+(podeNivel?'':' disabled')+'>'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(s.nivel===k?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select></label><label>Setor<select name="setor"><option value="">Todos</option>'+SETORES.filter(function(x){return x!=='Enviados pelo cliente';}).map(function(x){return '<option'+(s.setor===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>':'')+
+    (adm?'<label>Nível<select name="nivel"'+(podeNivel?'':' disabled')+'>'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(s.nivel===k?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select></label><label>Setor<select name="setor"><option value="">Todos</option>'+SETORES_EQ.map(function(x){return '<option'+(s.setor===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>':'')+
     '<label style="grid-column:1/-1">E-mail de acesso<input value="'+e(s.email)+'" disabled></label></div><p class="help">O e-mail é o login da pessoa e não pode ser trocado por aqui.'+(self&&adm?' Você não pode alterar o seu próprio nível.':'')+'</p>',
   function(fd){var nome=String(fd.get('nome')||'').trim();if(!nome){NX.toast('Informe o nome.');return false;}
     var ex=Object.assign({},s);['id','nome','email','nivel','ativo','real'].forEach(function(k){delete ex[k];});
     ex.cargo=String(fd.get('cargo')||'').trim();ex.tel=String(fd.get('tel')||'').trim();ex.gcal=String(fd.get('gcal')||'').trim();
     var up={nome:nome};
-    if(adm){var se=fd.get('setor')||'';ex.setor=se;up.setor_eq=se||null;if(podeNivel)up.nivel_eq=fd.get('nivel');}
+    if(adm){var se=fd.get('setor')||'';ex.setor=se;up.setor_eq=SETORES.indexOf(se)>-1?se:null;if(podeNivel)up.nivel_eq=fd.get('nivel');}
     up.extra=ex;
     NXA.sb.from('perfis').update(up).eq('id',s.id).then(function(r){if(r.error){NX.toast('Erro ao salvar: '+r.error.message);return;}
       s.nome=nome;s.cargo=ex.cargo;s.tel=ex.tel;s.gcal=ex.gcal;if(adm){s.setor=ex.setor;if(podeNivel)s.nivel=up.nivel_eq;}
@@ -1286,7 +1288,7 @@ function pwCriar(email,nome,depois){openDlg('<h2>Criar acesso com senha</h2><p c
 /* ---------- EQUIPE (real) ---------- */
 function rEquipe(){var me=staffBy(S.user.id)||{},adm=me.nivel==='admin';
   shell('usuarios',head('Equipe','Usuários do escritório, níveis de acesso e setores.')+
-  (adm?'<section class="card"><h2>Convidar pessoa da equipe</h2><form id="eqf" class="grid"><label>Nome<input id="eqn" required></label><label>E-mail<input id="eqe" type="email" required></label><label>Nível<select id="eqv">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(k==='analista'?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select></label><label>Setor<select id="eqs"><option value="">Todos</option>'+SETORES.filter(function(s){return s!=='Enviados pelo cliente';}).map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn b-blue">Enviar convite</button><button type="button" class="btn b-line" id="eqpw">Criar com senha</button></div><p class="help" id="eqst" style="grid-column:1/-1">A pessoa recebe um e-mail de acesso (remetente Supabase). No primeiro acesso aceita os termos, cria a senha e entra no painel.</p></form></section>':'')+
+  (adm?'<section class="card"><h2>Convidar pessoa da equipe</h2><form id="eqf" class="grid"><label>Nome<input id="eqn" required></label><label>E-mail<input id="eqe" type="email" required></label><label>Nível<select id="eqv">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(k==='analista'?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select></label><label>Setor<select id="eqs"><option value="">Todos</option>'+SETORES_EQ.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn b-blue">Enviar convite</button><button type="button" class="btn b-line" id="eqpw">Criar com senha</button></div><p class="help" id="eqst" style="grid-column:1/-1">A pessoa recebe um e-mail de acesso (remetente Supabase). No primeiro acesso aceita os termos, cria a senha e entra no painel.</p></form></section>':'')+
   '<section class="card"><h2>Equipe ('+db.staff.length+')</h2><div class="tbl"><table><thead><tr><th>Foto</th><th>Nome</th><th>E-mail</th><th>Nível</th><th>Setor</th>'+'<th><span class="sr">Ações</span></th></tr></thead><tbody>'+db.staff.map(function(s){return '<tr><td style="white-space:nowrap"><span style="display:inline-block;transform:scale(1.5);margin:0 12px 0 6px">'+av(s.id)+'</span>'+(adm||s.id===S.user.id?'<button class="btn b-text" data-foto="'+s.id+'" style="padding:0 4px">'+(s.foto?'Trocar':'Enviar')+'</button>':'')+'</td><td><b>'+e(s.nome)+'</b>'+(s.cargo?'<br><small class="help">'+e(s.cargo)+'</small>':'')+(s.tel?'<br><small class="help">'+e(s.tel)+'</small>':'')+'</td><td>'+e(s.email)+'</td><td>'+(adm&&s.id!==S.user.id?'<select data-nv="'+s.id+'">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(s.nivel===k?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select>':NX.NIV_EQ[s.nivel].nome)+'</td><td>'+e(s.setor||'Todos')+'</td>'+'<td style="white-space:nowrap">'+(adm||s.id===S.user.id?'<button class="btn b-text" data-ed="'+s.id+'">Editar</button>':'')+(adm&&s.id!==S.user.id&&s.email?'<button class="btn b-text" data-pw="'+s.id+'">Definir senha</button><button class="btn b-text" data-rst="'+s.id+'">Enviar link de senha</button>':'')+(adm&&s.id!==S.user.id?'<button class="btn b-text" data-off="'+s.id+'" style="color:var(--bad)">Desativar</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div></section>');
   var f=document.getElementById('eqf');if(f)f.onsubmit=function(ev){ev.preventDefault();var nm=document.getElementById('eqn').value.trim(),em=document.getElementById('eqe').value.trim().toLowerCase(),nv=document.getElementById('eqv').value,st=document.getElementById('eqst'),se=document.getElementById('eqs').value;st.textContent='Enviando convite…';
     NXA.convite(em,nm,'https://nexioic.com.br/portal/').then(function(o){if(o.error){st.textContent='Erro no convite: '+o.error.message;return;}
@@ -2706,7 +2708,7 @@ EX.crm=function(){var C=crmExt(),t=NX.today(),mes=CRM.mes||NX.ym(),ant=NX.shiftM
   $('cixls').onclick=function(){NXR.xlsx('Indicadores_comerciais_'+mes,cicols.map(function(c){return c.t;}),cirows,'Indicadores');};
   $('coadd').onclick=function(){var v=$('cono').value.trim();if(v&&C.orig.indexOf(v)<0){C.orig.push(v);persist();go();}};
   el.querySelectorAll('[data-cox]').forEach(function(b){b.onclick=function(){C.orig.splice(+b.getAttribute('data-cox'),1);persist();go();};});};
-NAVOK.crm='contratos';
+NAVOK.crm='comercial';
 
 /* ===================== ONBOARDING (passo a passo do cliente novo) ===================== */
 var ONB_PADRAO=[['Contrato assinado e primeira fatura gerada','Comercial',0,false],['Boas-vindas enviada e acesso ao portal criado','Atendimento',1,false],['Documentos societários recebidos (contrato social, cartão CNPJ, documentos dos sócios)','Societário',3,true],['Certificado digital A1 recebido ou emitido e guardado no cofre','Fiscal',5,true],['Acessos liberados: procuração no e-CAC, prefeitura (NFS-e/ISS) e gov.br','Fiscal',7,true],['Diagnóstico tributário: regime, anexo, Fator R, CNAEs e certidões','Fiscal',7,false],['Levantamento de pendências e parcelamentos','Fiscal',10,false],['Contato com o contador anterior e saldos de abertura','Contábil',10,true],['Empresa cadastrada e parametrizada no Domínio','Contábil',7,false],['Dados de funcionários e pró-labore recebidos','Departamento Pessoal',10,true],['Obrigações do cliente selecionadas no sistema','Processos',7,false],['Emissor de NFS-e configurado no portal','Fiscal',10,false],['Reunião de boas-vindas (prazos, canal de atendimento e calendário)','Atendimento',7,false],['Primeiro fechamento mensal entregue','Contábil',35,false],['Pesquisa de satisfação de 30 dias','Atendimento',30,false]];
@@ -2842,7 +2844,7 @@ EX.marketing=function(){var M=mkDb(),t=NX.today(),mes=MK.mes||NX.ym(),ant=NX.shi
   el.querySelectorAll('[data-mca]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-mca'),v=$('mca_'+k).value.trim();if(v&&M[k].indexOf(v)<0){M[k].push(v);persist();go();}};});
   el.querySelectorAll('[data-mcx]').forEach(function(b){b.onclick=function(){var p=b.getAttribute('data-mcx').split('|');M[p[0]].splice(+p[1],1);persist();go();};});
   el.querySelectorAll('[data-mmeta]').forEach(function(i){i.onchange=function(){M.metas[i.getAttribute('data-mmeta')]=+i.value||0;persist();};});};
-NAVOK.marketing='contratos';
+NAVOK.marketing='comercial';
 
 /* ===================== ANÁLISE E RECOMENDAÇÕES DO CLIENTE ===================== */
 function tabAnalise(c,el){S.anRef=S.anRef||NX.shiftMonth(NX.ym(),-1);var ref=S.anRef;el.innerHTML='<p class="help">Carregando…</p>';
