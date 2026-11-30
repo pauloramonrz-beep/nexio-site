@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611301852"></script>
-<script src="/assets/auth.js?v=202611301852"></script>
-<script src="/assets/sync.js?v=202611301852"></script>
-<script src="/assets/explorer.js?v=202611301852"></script>
-<script src="/assets/fin-export.js?v=202611301852"></script>
-<script src="/assets/blog.js?v=202611301852"></script>
-<script src="/assets/analise.js?v=202611301852"></script>
-<script src="/assets/relatorios.js?v=202611301852"></script>
-<script src="/assets/nfse.js?v=202611301852"></script>
+<script src="/assets/store.js?v=202611301910"></script>
+<script src="/assets/auth.js?v=202611301910"></script>
+<script src="/assets/sync.js?v=202611301910"></script>
+<script src="/assets/explorer.js?v=202611301910"></script>
+<script src="/assets/fin-export.js?v=202611301910"></script>
+<script src="/assets/blog.js?v=202611301910"></script>
+<script src="/assets/analise.js?v=202611301910"></script>
+<script src="/assets/relatorios.js?v=202611301910"></script>
+<script src="/assets/nfse.js?v=202611301910"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -2859,8 +2859,50 @@ function tabAnalise(c,el){S.anRef=S.anRef||NX.shiftMonth(NX.ym(),-1);var ref=S.a
     g('ansv').onclick=function(){c.analise=c.analise||{};var tx=g('antx').value.trim();if(tx)c.analise[ref]={texto:tx,por:S.user.nome,em:new Date().toISOString()};else delete c.analise[ref];logEq('Comentou análise do cliente',c.nome+' · '+NX.fcomp(ref),c.id);persist();NX.toast('Comentário salvo. O cliente vê no portal.');re();};});}
 
 /* ===================== MENU DIVIDIDO: Operacional · Comercial · Controle interno ===================== */
-var NAV_SEC=[['',['painel','agenda','reunioes','mensagens']],['Operacional',['clientes','onboarding','processos','obrigacoes','documentos','contabil','notas','lote','licencas','fincli','comunicacoes','notificacoes']],['Comercial',['crm','marketing','contratos','blog']],['Controle interno',['financeiro','relatorios','importar','usuarios','acessos','lgpd']]];
+var NAV_SEC=[['',['painel','agenda','reunioes','mensagens']],['Operacional',['clientes','onboarding','processos','obrigacoes','documentos','contabil','notas','lote','licencas','fincli','comunicacoes','notificacoes']],['Comercial',['crm','marketing','contratos','blog']],['Controle interno',['financeiro','relatorios','importar','usuarios','acessos','seguranca','lgpd']]];
 var NAV_NOVOS=[['onboarding','Onboarding','clientes'],['crm','Leads e vendas',null],['marketing','Marketing',null]];
+/* ===================== REVISÃO MENSAL DE SEGURANÇA (só Administrador) ===================== */
+var SEG_ITENS=[
+ ['equipe','Quem tem acesso à equipe','Em Equipe, confira se só estão ativas as pessoas que trabalham hoje na NEXIO. Desative na hora quem saiu. Confira se nível e setor de cada um continuam corretos.','#/usuarios','Abrir Equipe'],
+ ['mfa','Autenticador (MFA) de todos','Confirme que cada pessoa da equipe entra com o aplicativo autenticador. Quem trocou de celular precisa configurar de novo antes de perder o acesso.',null,null],
+ ['log','Registro de acessos do mês','Em Registro de acessos, olhe o mês: entradas fora do horário, de pessoas que não deveriam, muitos downloads seguidos ou downloads de certificado sem motivo. Anote o que achar estranho.','#/acessos','Abrir Registro de acessos'],
+ ['portal','Usuários do portal dos clientes','Clientes que saíram ou pessoas que deixaram a empresa do cliente: remova o acesso em Clientes → cliente → Usuários.','#/clientes','Abrir Clientes'],
+ ['cert','Certificados digitais','Veja os certificados que vencem nos próximos 60 dias e peça a renovação. Confira se todo download de certificado no registro tem motivo.','#/licencas','Abrir Licenças e certificados'],
+ ['backup','Backups do banco (Supabase)','No Supabase, em Database → Backups, confira se existe backup dos últimos dias. Em Billing, veja se o plano Pro está ativo e sem alerta de uso.','https://supabase.com/dashboard/project/pctwjndleohoidikiwcv/database/backups/scheduled','Abrir Supabase'],
+ ['chave','Chave do cofre (chave.bin)','Confirme que existe uma cópia do chave.bin da HostGator guardada fora do servidor, em local seguro (por exemplo, pen drive ou cofre de senhas). Sem ela, os certificados guardados não abrem.',null,null],
+ ['venc','Hospedagem e domínio em dia','Confira os vencimentos da HostGator, do domínio nexioic.com.br (Registro.br) e do cartão cadastrado no Supabase.',null,null],
+ ['boas','Boas práticas da equipe','Ninguém usando o login de outra pessoa, computadores com bloqueio de tela e sem documentos de clientes baixados sem necessidade.',null,null],
+ ['inc','Incidentes de segurança','Houve vazamento, perda de aparelho, e-mail suspeito ou acesso indevido? Registre em Privacidade e LGPD → Incidentes. Se houver risco aos clientes, avise os titulares e a ANPD.','#/lgpd','Abrir Privacidade e LGPD']];
+function segDb(){db.segRev=db.segRev||{};return db.segRev;}
+function segAdm(){return (staffBy(S.user&&S.user.id)||{}).nivel==='admin';}
+function segTarefa(m){return db.tasks.filter(function(t){return t.segRev===m;})[0];}
+function segGarantir(){if(!S.user||!segAdm()||!db.tasks)return;var m=NX.ym();if(segTarefa(m))return;var R=segDb()[m];
+  var t={id:NX.uid(),tipo:'pessoal',eventual:true,segRev:m,owner:S.user.id,resp:S.user.id,titulo:'Revisão de segurança — '+NX.fcomp(m),setor:'Administrativo',data:m+'-05',status:R&&R.fim?'ok':'nao',prio:'alta',estMin:30,criado:NX.today(),log:[],
+    notas:'Abra Controle interno → Revisão de segurança e siga a lista:\n'+SEG_ITENS.map(function(x,i){return (i+1)+'. '+x[1];}).join('\n')};
+  if(t.status==='ok')t.concluido=R.fim.em.slice(0,10);db.tasks.push(t);persist();}
+EX.seguranca=function(){var D=segDb(),m=SEG.m||NX.ym(),R=D[m]=D[m]||{it:{}},feitos=SEG_ITENS.filter(function(x){return R.it[x[0]]&&R.it[x[0]].ok;}).length,tot=SEG_ITENS.length,ro=!!R.fim;
+  var hist=Object.keys(D).filter(function(k){return D[k].fim||Object.keys(D[k].it||{}).length;}).sort().reverse();
+  shell('seguranca',head('Revisão de segurança','Lista mensal para manter os dados dos clientes protegidos. Leva uns 30 minutos. A revisão concluída fica guardada como evidência para a LGPD.','<label style="margin:0">Mês<input type="month" id="sgm" value="'+m+'"></label>')+
+    '<div class="fkg">'+cmKpi('Progresso de '+NX.fcomp(m),feitos+' de '+tot,feitos===tot?'var(--ok)':'var(--blue2)',Math.round(feitos/tot*100)+'% conferido')+cmKpi('Situação',ro?'Concluída':'Em aberto',ro?'var(--ok)':'#B45309',ro?'por '+e(R.fim.por)+' em '+NX.fdate(R.fim.em.slice(0,10)):'conclua até o dia 5')+cmKpi('Pontos de atenção',String(SEG_ITENS.filter(function(x){return R.it[x[0]]&&R.it[x[0]].obs;}).length),'inherit','itens com observação')+'</div>'+
+    '<section class="card"><div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">'+(ro?'<button class="btn b-line" id="sgreab">Reabrir revisão</button>':'<button class="btn b-blue" id="sgfim">Concluir revisão do mês</button>')+'<button class="btn b-line" id="sgpdf">PDF da revisão</button><button class="btn b-line" id="sgxls">Excel do histórico</button></div>'+
+    SEG_ITENS.map(function(x,i){var it=R.it[x[0]]||{};return '<div style="border:1px solid var(--line);border-left:5px solid '+(it.ok?'#00A36C':'#C9D2EA')+';border-radius:12px;padding:12px 14px;margin-bottom:10px">'+
+      '<label style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:700;color:var(--ink)"><input type="checkbox" data-sgk="'+x[0]+'"'+(it.ok?' checked':'')+(ro?' disabled':'')+' style="width:auto;min-height:auto;margin-top:4px">'+(i+1)+'. '+x[1]+'</label>'+
+      '<p class="help" style="margin:4px 0 8px 28px">'+x[2]+'</p><div class="row" style="gap:8px;margin-left:28px;flex-wrap:wrap;align-items:center">'+(x[3]?'<a class="btn b-line" style="min-height:34px" href="'+x[3]+'"'+(/^http/.test(x[3])?' target="_blank" rel="noopener"':'')+'>'+x[4]+'</a>':'')+
+      '<input data-sgo="'+x[0]+'" value="'+e(it.obs||'')+'" placeholder="Observação (o que encontrou ou fez)"'+(ro?' disabled':'')+' style="flex:1;min-width:220px">'+(it.ok?'<small style="color:var(--muted)">conferido por '+e(it.por)+' em '+NX.fdate(String(it.em).slice(0,10))+'</small>':'')+'</div></div>';}).join('')+'</section>'+
+    (hist.length?'<section class="card"><h2>Histórico</h2><div class="tbl"><table><thead><tr><th>Mês</th><th style="text-align:right">Itens conferidos</th><th>Situação</th><th>Concluída por</th><th>Pontos de atenção</th></tr></thead><tbody>'+hist.map(function(k){var r=D[k],n=SEG_ITENS.filter(function(x){return r.it[x[0]]&&r.it[x[0]].ok;}).length,ob=SEG_ITENS.filter(function(x){return r.it[x[0]]&&r.it[x[0]].obs;}).map(function(x){return x[1]+': '+r.it[x[0]].obs;});return '<tr><td><a href="#" data-sgh="'+k+'">'+NX.fcomp(k)+'</a></td><td style="text-align:right">'+n+'/'+tot+'</td><td><span class="tag '+(r.fim?'ok':'warn')+'">'+(r.fim?'Concluída':'Em aberto')+'</span></td><td>'+(r.fim?e(r.fim.por)+' · '+NX.fdate(r.fim.em.slice(0,10)):'—')+'</td><td style="font-size:13px">'+e(ob.join(' · ')||'—')+'</td></tr>';}).join('')+'</tbody></table></div></section>':''));
+  var g=function(id){return document.getElementById(id);};
+  g('sgm').onchange=function(ev){if(ev.target.value){SEG.m=ev.target.value;EX.seguranca();}};
+  root.querySelectorAll('[data-sgh]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();SEG.m=a.getAttribute('data-sgh');EX.seguranca();};});
+  root.querySelectorAll('[data-sgk]').forEach(function(c){c.onchange=function(){var k=c.getAttribute('data-sgk'),it=R.it[k]=R.it[k]||{};it.ok=c.checked;it.por=S.user.nome;it.em=new Date().toISOString();persist();EX.seguranca();};});
+  root.querySelectorAll('[data-sgo]').forEach(function(i){i.onchange=function(){var k=i.getAttribute('data-sgo'),it=R.it[k]=R.it[k]||{};if((it.obs||'')===i.value)return;it.obs=i.value.trim();persist();setTimeout(EX.seguranca,0);};});
+  if(g('sgfim'))g('sgfim').onclick=function(){var falta=tot-feitos;if(falta&&!confirm('Faltam '+falta+' item(ns) sem conferir. Concluir mesmo assim?'))return;R.fim={por:S.user.nome,em:new Date().toISOString()};var t=segTarefa(m);if(t)setStatus(t,'ok','revisão de segurança concluída');logEq('Concluiu a revisão de segurança',NX.fcomp(m)+' · '+feitos+'/'+tot,null);persist();NX.toast('Revisão de '+NX.fcomp(m)+' concluída.');EX.seguranca();};
+  if(g('sgreab'))g('sgreab').onclick=function(){if(!confirm('Reabrir a revisão de '+NX.fcomp(m)+'?'))return;delete R.fim;var t=segTarefa(m);if(t)setStatus(t,'nao','revisão reaberta');persist();EX.seguranca();};
+  g('sgpdf').onclick=function(){NXR.pdf({titulo:'Revisão de segurança — '+NX.fcomp(m),sub:'NEXIO Inteligência Contábil · '+(R.fim?'concluída por '+R.fim.por+' em '+NX.fdate(R.fim.em.slice(0,10)):'em aberto'),cols:[{t:'Item'},{t:'Conferido'},{t:'Por / em'},{t:'Observação'}],rows:SEG_ITENS.map(function(x,i){var it=R.it[x[0]]||{};return [(i+1)+'. '+x[1],it.ok?'Sim':'Não',it.ok?it.por+' · '+NX.fdate(String(it.em).slice(0,10)):'',it.obs||''];}),resumo:[['Itens conferidos',feitos+' de '+tot],['Situação',R.fim?'Concluída':'Em aberto']],por:S.user.nome});};
+  g('sgxls').onclick=function(){var rows=[];Object.keys(D).sort().forEach(function(k){SEG_ITENS.forEach(function(x){var it=D[k].it[x[0]]||{};rows.push([k,x[1],it.ok?'Sim':'Não',it.por||'',it.em?String(it.em).slice(0,10):'',it.obs||'',D[k].fim?'Concluída':'Em aberto']);});});NXR.xlsx('Revisoes_de_seguranca',['Mês','Item','Conferido','Por','Em','Observação','Situação do mês'],rows,'Revisões');};};
+var SEG={m:''};
+NAVOK.seguranca='usuarios';NAV_NOVOS.push(['seguranca','Revisão de segurança',null]);
+var _shSEG=shell;shell=function(active,html){try{segGarantir();}catch(x){}_shSEG(active,html);};
+
 var _shSEC=shell;shell=function(active,html){var sd0=root.querySelector('.side'),st0=sd0?sd0.scrollTop:(+sessionStorage.getItem('nx_side_st')||0);_shSEC(active,html);var side=root.querySelector('.side');if(!side)return;
   NAV_NOVOS.forEach(function(n){if(!navAllowed(n[0])||side.querySelector('a.nav[href="#/'+n[0]+'"]'))return;var a=document.createElement('a');a.className='nav';a.href='#/'+n[0];a.textContent=n[1];if(active===n[0])a.setAttribute('aria-current','page');side.appendChild(a);});
   if(NX.applySide)NX.applySide();
