@@ -20,15 +20,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202611301412"></script>
-<script src="/assets/auth.js?v=202611301412"></script>
-<script src="/assets/sync.js?v=202611301412"></script>
-<script src="/assets/explorer.js?v=202611301412"></script>
-<script src="/assets/fin-export.js?v=202611301412"></script>
-<script src="/assets/blog.js?v=202611301412"></script>
-<script src="/assets/analise.js?v=202611301412"></script>
-<script src="/assets/relatorios.js?v=202611301412"></script>
-<script src="/assets/nfse.js?v=202611301412"></script>
+<script src="/assets/store.js?v=202611301839"></script>
+<script src="/assets/auth.js?v=202611301839"></script>
+<script src="/assets/sync.js?v=202611301839"></script>
+<script src="/assets/explorer.js?v=202611301839"></script>
+<script src="/assets/fin-export.js?v=202611301839"></script>
+<script src="/assets/blog.js?v=202611301839"></script>
+<script src="/assets/analise.js?v=202611301839"></script>
+<script src="/assets/relatorios.js?v=202611301839"></script>
+<script src="/assets/nfse.js?v=202611301839"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -1273,13 +1273,15 @@ function editStaff(s,adm){var self=s.id===S.user.id,podeNivel=adm&&!self;
 function rEquipe(){var me=staffBy(S.user.id)||{},adm=me.nivel==='admin';
   shell('usuarios',head('Equipe','Usuários do escritório, níveis de acesso e setores.')+
   (adm?'<section class="card"><h2>Convidar pessoa da equipe</h2><form id="eqf" class="grid"><label>Nome<input id="eqn" required></label><label>E-mail<input id="eqe" type="email" required></label><label>Nível<select id="eqv">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(k==='analista'?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select></label><label>Setor<select id="eqs"><option value="">Todos</option>'+SETORES.filter(function(s){return s!=='Enviados pelo cliente';}).map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label><div><button class="btn b-blue">Enviar convite</button></div><p class="help" id="eqst" style="grid-column:1/-1">A pessoa recebe um e-mail de acesso (remetente Supabase). No primeiro acesso aceita os termos, cria a senha e entra no painel.</p></form></section>':'')+
-  '<section class="card"><h2>Equipe ('+db.staff.length+')</h2><div class="tbl"><table><thead><tr><th>Foto</th><th>Nome</th><th>E-mail</th><th>Nível</th><th>Setor</th>'+'<th><span class="sr">Ações</span></th></tr></thead><tbody>'+db.staff.map(function(s){return '<tr><td style="white-space:nowrap"><span style="display:inline-block;transform:scale(1.5);margin:0 12px 0 6px">'+av(s.id)+'</span>'+(adm||s.id===S.user.id?'<button class="btn b-text" data-foto="'+s.id+'" style="padding:0 4px">'+(s.foto?'Trocar':'Enviar')+'</button>':'')+'</td><td><b>'+e(s.nome)+'</b>'+(s.cargo?'<br><small class="help">'+e(s.cargo)+'</small>':'')+(s.tel?'<br><small class="help">'+e(s.tel)+'</small>':'')+'</td><td>'+e(s.email)+'</td><td>'+(adm&&s.id!==S.user.id?'<select data-nv="'+s.id+'">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(s.nivel===k?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select>':NX.NIV_EQ[s.nivel].nome)+'</td><td>'+e(s.setor||'Todos')+'</td>'+'<td style="white-space:nowrap">'+(adm||s.id===S.user.id?'<button class="btn b-text" data-ed="'+s.id+'">Editar</button>':'')+(adm&&s.id!==S.user.id?'<button class="btn b-text" data-off="'+s.id+'" style="color:var(--bad)">Desativar</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div></section>');
+  '<section class="card"><h2>Equipe ('+db.staff.length+')</h2><div class="tbl"><table><thead><tr><th>Foto</th><th>Nome</th><th>E-mail</th><th>Nível</th><th>Setor</th>'+'<th><span class="sr">Ações</span></th></tr></thead><tbody>'+db.staff.map(function(s){return '<tr><td style="white-space:nowrap"><span style="display:inline-block;transform:scale(1.5);margin:0 12px 0 6px">'+av(s.id)+'</span>'+(adm||s.id===S.user.id?'<button class="btn b-text" data-foto="'+s.id+'" style="padding:0 4px">'+(s.foto?'Trocar':'Enviar')+'</button>':'')+'</td><td><b>'+e(s.nome)+'</b>'+(s.cargo?'<br><small class="help">'+e(s.cargo)+'</small>':'')+(s.tel?'<br><small class="help">'+e(s.tel)+'</small>':'')+'</td><td>'+e(s.email)+'</td><td>'+(adm&&s.id!==S.user.id?'<select data-nv="'+s.id+'">'+Object.keys(NX.NIV_EQ).map(function(k){return '<option value="'+k+'"'+(s.nivel===k?' selected':'')+'>'+NX.NIV_EQ[k].nome+'</option>';}).join('')+'</select>':NX.NIV_EQ[s.nivel].nome)+'</td><td>'+e(s.setor||'Todos')+'</td>'+'<td style="white-space:nowrap">'+(adm||s.id===S.user.id?'<button class="btn b-text" data-ed="'+s.id+'">Editar</button>':'')+(adm&&s.id!==S.user.id&&s.email?'<button class="btn b-text" data-rst="'+s.id+'">Redefinir senha</button>':'')+(adm&&s.id!==S.user.id?'<button class="btn b-text" data-off="'+s.id+'" style="color:var(--bad)">Desativar</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div></section>');
   var f=document.getElementById('eqf');if(f)f.onsubmit=function(ev){ev.preventDefault();var nm=document.getElementById('eqn').value.trim(),em=document.getElementById('eqe').value.trim().toLowerCase(),nv=document.getElementById('eqv').value,st=document.getElementById('eqst'),se=document.getElementById('eqs').value;st.textContent='Enviando convite…';
     NXA.convite(em,nm,'https://nexioic.com.br/portal/').then(function(o){if(o.error){st.textContent='Erro no convite: '+o.error.message;return;}
       setTimeout(function(){NXA.sb.rpc('promover_equipe',{p_email:em,p_nivel:nv,p_nome:nm,p_extra:{setor:se,cargo:NX.NIV_EQ[nv].nome,cor:'#0E7490',carteira:[]}}).then(function(r){if(r.error){st.textContent='Convite enviado, mas não consegui liberar o acesso: '+r.error.message;return;}
         NXA.acesso('Convidou pessoa da equipe',em+' ('+NX.NIV_EQ[nv].nome+')');NX.toast('Convite enviado para '+em+'.');NXS.atualizar(function(){render();});});},1500);});};
   root.querySelectorAll('[data-nv]').forEach(function(sel){sel.onchange=function(){var s=staffBy(sel.getAttribute('data-nv'));s.nivel=sel.value;NXA.sb.from('perfis').update({nivel_eq:sel.value}).eq('id',s.id).then(function(r){if(r.error){NX.toast('Erro: '+r.error.message);return;}persist();NX.toast('Nível atualizado.');});};});
   root.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){editStaff(staffBy(b.getAttribute('data-ed')),adm);};});
+  root.querySelectorAll('[data-rst]').forEach(function(b){b.onclick=function(){var s=staffBy(b.getAttribute('data-rst'));if(!confirm('Enviar para '+s.email+' um link para criar uma nova senha?'))return;b.disabled=true;b.textContent='Enviando…';
+    NXA.sb.auth.resetPasswordForEmail(s.email,{redirectTo:'https://nexioic.com.br/admin/'}).then(function(r){b.disabled=false;b.textContent='Redefinir senha';if(r.error){var m=r.error.message;NX.toast(/rate|seconds|limit/i.test(m)?'Limite de e-mails atingido. Aguarde alguns minutos e tente de novo.':'Erro: '+m);return;}NXA.acesso('Enviou link de nova senha',s.email);NX.toast('Link enviado para '+s.email+'. Peça para olhar também o spam.');});};});
   root.querySelectorAll('[data-off]').forEach(function(b){b.onclick=function(){var s=staffBy(b.getAttribute('data-off'));if(!confirm('Desativar o acesso de '+s.nome+'?'))return;NXA.sb.from('perfis').update({ativo:false}).eq('id',s.id).then(function(r){if(r.error){NX.toast('Erro: '+r.error.message);return;}NXA.acesso('Desativou pessoa da equipe',s.email);NXS.atualizar(function(){render();});});};});}
 /* ===== módulos extras ===== */
 /* NEXIO — módulos extras do painel da equipe:
