@@ -36,8 +36,8 @@ function cliToRow(c,db){var T=c.trib||{},I=c.insc||{};var cat=(window.NX&&db.pro
   return {id:c.id,razao_social:c.nome||'Sem nome',fantasia:c.fantasia||null,documento:dig(c.doc)||String(c.id).slice(0,14),municipio_ibge:/^\d{7}$/.test(T.ibge||'')?T.ibge:(c._ibge||'1302603'),trib:T,
     inscricoes:{im:I.im||'',ie:I.ie||'',nire:I.nire||'',ccm:I.ccm||'',conselho:I.conselho||'',suframa:I.suframa||'',email:c.email||'',telefone:c.tel||'',endereco:c.endereco||''},licencas:c.licencas||[],socios:c.socios||[],
     dados:Object.assign(omit(c,CLI_COLS.concat(['senha'])),{pastas:uniao((db.folders||[]).filter(function(x){return x.cliente===c.id;}),c.pastas||[]),catalogo:cat,obrigacoes_extra:(db.obligations||[]).filter(function(o){return o.cliente==='*'||o.cliente===c.id;})})};}
-function staffFromRow(p){var x=p.extra||{};return Object.assign({},x,{id:p.id,nome:p.nome,email:p.email,nivel:p.nivel_eq||'analista',setor:p.setor_eq||x.setor||'',ativo:p.ativo,real:true});}
-function staffToRow(s){return {nome:s.nome,nivel_eq:s.nivel||'analista',extra:omit(s,['id','nome','email','nivel','ativo','real'])};}
+function staffFromRow(p){var x=p.extra||{};return Object.assign({},x,{id:p.id,nome:p.nome,email:p.email,nivel:p.nivel_eq||'analista',setor:p.setor_eq||x.setor||'',extras:p.acessos_extra||[],ativo:p.ativo,real:true});}
+function staffToRow(s){return {nome:s.nome,nivel_eq:s.nivel||'analista',extra:omit(s,['id','nome','email','nivel','ativo','real','extras'])};}
 
 /* ---------- carregar ---------- */
 function marcar(db){db.fichaV=1;db.contabV=1;db.notifInit=1;db.usersV=1;db.realV=1;db.agendaSeeded=true;if(db.procDemo==null)db.procDemo=1;db.notifs=db.notifs||[];db.notas=db.notas||[];db.lgpd=db.lgpd||[];db.incidentes=db.incidentes||[];db.office=db.office||[];db.avisos=db.avisos||[];db.cusers=db.cusers||[];db.acessos=db.acessos||[];db.meetings=db.meetings||[];db.obligations=db.obligations||[];db.tasks=db.tasks||[];}
