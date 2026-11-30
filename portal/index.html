@@ -21,14 +21,14 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202611282115"></script>
-<script src="/assets/auth.js?v=202611282115"></script>
-<script src="/assets/sync.js?v=202611282115"></script>
-<script src="/assets/blog.js?v=202611282115"></script>
-<script src="/assets/explorer.js?v=202611282115"></script>
-<script src="/assets/analise.js?v=202611282115"></script>
-<script src="/assets/relatorios.js?v=202611282115"></script>
-<script src="/assets/nfse.js?v=202611282115"></script>
+<script src="/assets/store.js?v=202611301841"></script>
+<script src="/assets/auth.js?v=202611301841"></script>
+<script src="/assets/sync.js?v=202611301841"></script>
+<script src="/assets/blog.js?v=202611301841"></script>
+<script src="/assets/explorer.js?v=202611301841"></script>
+<script src="/assets/analise.js?v=202611301841"></script>
+<script src="/assets/relatorios.js?v=202611301841"></script>
+<script src="/assets/nfse.js?v=202611301841"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('nexio_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -537,7 +537,7 @@ function primeiroAcessoR(recuperacao){var p=REAL.perfil,precisa=!p.aceite_versao
   '<form id="pf">'+(precisa?'<label style="flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-weight:500"><input type="checkbox" id="pac" required style="width:auto;min-height:auto;margin-top:5px">Li e aceito os Termos de Uso e estou ciente da Política de Privacidade.</label><label style="flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-weight:500"><input type="checkbox" id="pmkr" style="width:auto;min-height:auto;margin-top:5px">Quero receber conteúdos e novidades da NEXIO por e-mail (opcional).</label>':'')+
   '<p class="help" style="color:var(--ink)">Crie sua senha: pelo menos 8 caracteres.</p><label>Senha<input type="password" id="ps1" minlength="8" required autocomplete="new-password"></label><label>Repita a senha<input type="password" id="ps2" minlength="8" required autocomplete="new-password"></label><button class="btn b-blue">Salvar e entrar</button><p class="help" id="perr" role="alert" style="color:var(--bad)"></p></form>');
   document.getElementById('pf').onsubmit=function(ev){ev.preventDefault();var a=document.getElementById('ps1').value,b=document.getElementById('ps2').value,er=document.getElementById('perr');if(a!==b){er.textContent='As senhas não conferem.';return;}if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return;}er.textContent='Salvando…';
-    sbp.auth.updateUser({password:a}).then(function(r){if(r.error){er.textContent='Não foi possível salvar: '+r.error.message;return;}
+    sbp.auth.updateUser({password:a,data:{trocar_senha:false}}).then(function(r){if(r.error){er.textContent=/same|different/i.test(r.error.message)?'Escolha uma senha diferente da provisória.':'Não foi possível salvar: '+r.error.message;return;}
       var fim=function(){NXA.tipoLink=null;history.replaceState(null,'','/portal/');NXA.acesso(recuperacao?'Redefiniu a senha':'Primeiro acesso: criou a senha');bootReal();};
       if(precisa){var mk=document.getElementById('pmkr');sbp.from('perfis').update({aceite_versao:TERMOS_V,aceite_em:new Date().toISOString(),marketing:!!(mk&&mk.checked)}).eq('id',p.id).then(function(u){if(u.error){er.textContent='Erro ao registrar o aceite: '+u.error.message;return;}NXA.acesso('Aceitou Termos de Uso e Política de Privacidade','versão '+TERMOS_V);fim();});}else fim();});};}
 function bootReal(){
@@ -546,7 +546,7 @@ function bootReal(){
   boxR('<h1>Portal do Cliente</h1><p class="help">Carregando…</p>');
   sbp.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s){telaLoginR();return;}
     NXA.perfil().then(function(p){if(!p){NXA.sair().then(telaLoginR);return;}REAL.perfil=p;
-      if(NXA.tipoLink==='recovery'){primeiroAcessoR(true);return;}
+      if(NXA.tipoLink==='recovery'||(s.user&&s.user.user_metadata&&s.user.user_metadata.trocar_senha)){primeiroAcessoR(true);return;}
       if(NXA.tipoLink==='invite'||NXA.tipoLink==='magiclink'||NXA.tipoLink==='signup'||!p.aceite_versao||p.aceite_versao!==TERMOS_V){primeiroAcessoR(false);return;}
       if(p.tipo==='equipe'){REAL.equipe=true;NXS.somenteLeitura=true;sbp.from('empresas').select('id,razao_social,fantasia,documento').eq('ativo',true).eq('interno',false).order('razao_social').then(function(q){
           REAL.emps=(q.data||[]).map(function(x){return Object.assign({nivel:'titular'},x);});
