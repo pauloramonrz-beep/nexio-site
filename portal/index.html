@@ -21,14 +21,14 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202611301911"></script>
-<script src="/assets/auth.js?v=202611301911"></script>
-<script src="/assets/sync.js?v=202611301911"></script>
-<script src="/assets/blog.js?v=202611301911"></script>
-<script src="/assets/explorer.js?v=202611301911"></script>
-<script src="/assets/analise.js?v=202611301911"></script>
-<script src="/assets/relatorios.js?v=202611301911"></script>
-<script src="/assets/nfse.js?v=202611301911"></script>
+<script src="/assets/store.js?v=202612012009"></script>
+<script src="/assets/auth.js?v=202612012009"></script>
+<script src="/assets/sync.js?v=202612012009"></script>
+<script src="/assets/blog.js?v=202612012009"></script>
+<script src="/assets/explorer.js?v=202612012009"></script>
+<script src="/assets/analise.js?v=202612012009"></script>
+<script src="/assets/relatorios.js?v=202612012009"></script>
+<script src="/assets/nfse.js?v=202612012009"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('nexio_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -525,6 +525,14 @@ var sbp=NXA.sb,REAL={perfil:null,emps:[]};
 function boxR(inner){root.innerHTML='<div class="login"><div class="box" style="max-width:460px"><a class="logo" href="/"><img src="/assets/logo-nexio.png" alt="NEXIO Inteligência Contábil" style="height:58px;display:block"></a>'+inner+'</div></div>';}
 function login(){bootReal();}
 function sairReal(){try{NXA.acesso('Saiu do portal','',S.cid);}catch(x){}S.cid=null;S.uid=null;NXS.modo=null;try{sessionStorage.removeItem('nx_client');sessionStorage.removeItem('nx_cuser');sessionStorage.removeItem('nx_emp');}catch(x){}NXA.sair().then(function(){location.hash='';telaLoginR();});}
+/* equipe no portal: pede o código do autenticador (o banco exige verificação em duas etapas da equipe) */
+function mfaPortal(ok){sbp.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){var d=(r&&r.data)||{};if(d.currentLevel==='aal2'){ok();return;}
+  sbp.auth.mfa.listFactors().then(function(f){var fd=(f&&f.data)||{},t=(fd.totp||(fd.all||[]).filter(function(x){return x.factor_type==='totp';})).filter(function(x){return x.status==='verified';})[0];
+    if(!t){boxR('<h1>Ative o autenticador</h1><p class="help" style="font-size:15px;color:var(--ink)">Para ver o portal como cliente, ative primeiro o código de verificação no painel da equipe.</p><a class="btn b-blue" href="/admin/">Ir para o painel da equipe</a><button class="btn b-text" id="sx">Sair</button>');document.getElementById('sx').onclick=sairReal;return;}
+    boxR('<h1>Código de verificação</h1><p class="help" style="font-size:15px;color:var(--ink)">Você é da equipe NEXIO. Digite o código de 6 números do seu aplicativo autenticador.</p><form id="mfr" style="display:flex;flex-direction:column;gap:12px"><input id="mfc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:24px;letter-spacing:6px;text-align:center" required><p class="help" id="mfe" style="color:var(--bad)"></p><button class="btn b-blue">Confirmar</button></form><button class="btn b-text" id="sx">Sair</button>');
+    var c=document.getElementById('mfc');c.focus();document.getElementById('sx').onclick=sairReal;
+    document.getElementById('mfr').onsubmit=function(ev){ev.preventDefault();var code=c.value.replace(/\D/g,''),er=document.getElementById('mfe');if(code.length!==6){er.textContent='Digite os 6 números.';return;}
+      sbp.auth.mfa.challengeAndVerify({factorId:t.id,code:code}).then(function(v){if(v.error){er.textContent='Código incorreto ou expirado. Confira o aplicativo e tente de novo.';c.value='';c.focus();return;}NXA.acesso('Confirmou o código de verificação no portal');ok();});};});});}
 function telaLoginR(){
   boxR('<h1>Portal do Cliente</h1><form id="lf"><label>E-mail<input id="le" type="email" required autocomplete="username"></label><label>Senha<input id="lp" type="password" required autocomplete="current-password"></label><button class="btn b-blue">Entrar</button><p class="help" id="lerr" role="alert" style="color:var(--bad)"></p></form>'+
   '<p class="help"><a href="#" id="esq">Esqueci minha senha</a></p><p class="help">Primeiro acesso? Use o link do convite que chegou no seu e-mail.</p><p class="help" style="font-size:12px"><a href="/privacidade/">Política de Privacidade</a> · <a href="/termos/">Termos de Uso</a></p>');
@@ -548,6 +556,7 @@ function bootReal(){
     NXA.perfil().then(function(p){if(!p){NXA.sair().then(telaLoginR);return;}REAL.perfil=p;
       if(NXA.tipoLink==='recovery'||(s.user&&s.user.user_metadata&&s.user.user_metadata.trocar_senha)){primeiroAcessoR(true);return;}
       if(NXA.tipoLink==='invite'||NXA.tipoLink==='magiclink'||NXA.tipoLink==='signup'||!p.aceite_versao||p.aceite_versao!==TERMOS_V){primeiroAcessoR(false);return;}
+      if(p.tipo==='equipe'&&!REAL.mfaOk){mfaPortal(function(){REAL.mfaOk=true;bootReal();});return;}
       if(p.tipo==='equipe'){REAL.equipe=true;NXS.somenteLeitura=true;sbp.from('empresas').select('id,razao_social,fantasia,documento').eq('ativo',true).eq('interno',false).order('razao_social').then(function(q){
           REAL.emps=(q.data||[]).map(function(x){return Object.assign({nivel:'titular'},x);});
           boxR('<h1>Olá, '+e(p.nome.split(' ')[0])+'!</h1><p class="help">Você é da equipe NEXIO. Pode ir para o painel ou ver o portal exatamente como um cliente vê (modo visualização, sem alterar nada).</p><a class="btn b-blue" href="/admin/">Ir para o painel da equipe</a><h2 style="font-size:16px;margin-top:8px">Ver o portal como o cliente:</h2>'+REAL.emps.map(function(x){return '<button class="btn b-line" data-ce="'+x.id+'" style="justify-content:flex-start;text-align:left;min-height:52px"><span><b>'+e(x.fantasia||x.razao_social)+'</b></span></button>';}).join('')+'<button class="btn b-text" id="sx">Sair</button>');
