@@ -37,7 +37,7 @@
   };
   R.lib = function () {
     if (window.XLSX) return Promise.resolve(window.XLSX);
-    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = function () { ok(window.XLSX); }; s.onerror = function () { no(new Error('Leitor de Excel indisponível')); }; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = function () { ok(window.XLSX); }; s.onerror = function () { no(new Error('Leitor de Excel indisponível')); }; document.head.appendChild(s); });
   };
   /* planilha .xlsx; se o componente não carregar, entrega CSV */
   R.xlsx = function (nome, cols, rows, aba) {

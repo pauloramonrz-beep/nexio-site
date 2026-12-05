@@ -70,10 +70,10 @@ td select{min-height:36px;padding:6px 8px;font-size:13px}
 input.sm{min-height:36px}
 #tc input{min-height:36px;padding:6px 8px}
 </style>
-<script src="/assets/fin-export.js?v=202612050145"></script>
+<script src="/assets/fin-export.js?v=202612050201"></script>
 <script>document.write('<style>'+NXF.FILTRO_CSS+NXF.DRE_CSS.replace(/font-size:12px/,'font-size:13px')+' table.dre{min-width:520px}</style>');</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/auth.js?v=202612050145"></script>
+<script src="/assets/auth.js?v=202612050201"></script>
 <script>
 (function(){var cid=null;try{cid=sessionStorage.getItem('nx_client');}catch(e){}
 if(!cid){(window.top||window).location.href='/portal/';return;}
@@ -317,7 +317,7 @@ function parseLinhas(rows){var out=[],h=-1,col={};
     out.push(o);});return out;}
 function parseCSV(txt){var sep=(txt.split('\n')[0].match(/;/g)||[]).length>=(txt.split('\n')[0].match(/,/g)||[]).length?';':',';return parseLinhas(txt.split(/\r?\n/).filter(function(l){return l.trim();}).map(function(l){return l.split(sep).map(function(x){return x.replace(/^"|"$/g,'').trim();});}));}
 function lerXlsx(f,cb){var go=function(){var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:false});var ws=wb.Sheets[wb.SheetNames[0]];cb(parseLinhas(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})));}catch(e){toast('Não consegui ler a planilha.');}};rd.readAsArrayBuffer(f);};
-  if(window.XLSX)return go();var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=go;sc.onerror=function(){toast('Não consegui abrir o leitor de Excel. Salve a planilha como CSV e tente de novo.');};document.head.appendChild(sc);}
+  if(window.XLSX)return go();var sc=document.createElement('script');sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';sc.onload=go;sc.onerror=function(){toast('Não consegui abrir o leitor de Excel. Salve a planilha como CSV e tente de novo.');};document.head.appendChild(sc);}
 function importFile(f){if(/\.xlsx?$/i.test(f.name)){alvo=null;lerXlsx(f,function(l){incluir(l,'planilha');});return;}var rd=new FileReader();rd.onload=function(){var buf=new Uint8Array(rd.result),txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(x){txt=new TextDecoder('windows-1252').decode(buf);}txt=txt.replace(/^\ufeff/,'');alvo=null;var ofx=/<STMTTRN>|<OFC>/i.test(txt);var l=ofx?parseOFX(txt):parseCSV(txt);incluir(l,ofx?'banco':'planilha');};rd.readAsArrayBuffer(f);}
 function incluir(l,orig){
   if(!l.length){toast('Não encontrei lançamentos nesse arquivo.');return;}var ct=alvo||$('i_conta').value;
