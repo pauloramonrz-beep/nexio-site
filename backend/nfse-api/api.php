@@ -85,7 +85,22 @@ function usuario(): array {
   $r = http('GET', $CFG['supabase_url'] . '/auth/v1/user', ['apikey: ' . $CFG['supabase_key'], 'Authorization: Bearer ' . $m[1]]);
   $u = json_decode($r['body'], true);
   if ($r['code'] !== 200 || empty($u['id'])) falha(401, 'Sessão expirada. Faça login novamente.');
+  limite_uso((string) $u['id']);
   return ['id' => $u['id'], 'email' => $u['email'] ?? '', 'token' => $m[1]];
+}
+/* limite de uso por usuário: no máximo 60 chamadas por minuto e 1.500 por dia */
+function limite_uso(string $uid): void {
+  $d = pasta_dados() . '/uso'; if (!is_dir($d)) @mkdir($d, 0700, true);
+  $f = $d . '/' . preg_replace('/[^a-f0-9-]/', '', strtolower($uid)) . '.json';
+  $h = @fopen($f, 'c+'); if (!$h) return; flock($h, LOCK_EX);
+  $c = json_decode((string) stream_get_contents($h), true) ?: [];
+  $min = date('YmdHi'); $dia = date('Ymd');
+  if (($c['min'] ?? '') !== $min) { $c['min'] = $min; $c['nm'] = 0; }
+  if (($c['dia'] ?? '') !== $dia) { $c['dia'] = $dia; $c['nd'] = 0; }
+  $c['nm']++; $c['nd']++;
+  ftruncate($h, 0); rewind($h); fwrite($h, json_encode($c)); flock($h, LOCK_UN); fclose($h);
+  if ($c['nm'] > 60) { header('Retry-After: 60'); falha(429, 'Muitas solicitações em pouco tempo. Aguarde um minuto e tente de novo.'); }
+  if ($c['nd'] > 1500) falha(429, 'Limite diário de uso atingido. Tente novamente amanhã ou fale com a NEXIO.');
 }
 function rest(array $u, string $caminho): array {
   global $CFG;
