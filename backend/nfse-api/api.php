@@ -10,13 +10,16 @@
  */
 declare(strict_types=1);
 @ini_set('display_errors', '0');
+@ini_set('expose_php', '0');
+header('X-Content-Type-Options: nosniff'); header('X-Frame-Options: DENY'); header('Referrer-Policy: no-referrer');
+header('Cache-Control: no-store'); header_remove('X-Powered-By');
 date_default_timezone_set('America/Manaus');
 
 /* ---------------- configuração ---------------- */
 $CFG = [
   'supabase_url' => 'https://pctwjndleohoidikiwcv.supabase.co',
   'supabase_key' => 'sb_publishable_U8jK8tPwRuQ4xQGARUHHWg_UWz8Potv',
-  'origens'      => ['https://nexioic.com.br', 'https://www.nexioic.com.br', 'http://localhost:8765'],
+  'origens'      => ['https://nexioic.com.br', 'https://www.nexioic.com.br'], // para testes locais, acrescente http://localhost:8765 no config.local.php
   'dados'        => null, // pasta fora do public_html; null = automático
   'sefin'        => ['producao' => 'https://sefin.nfse.gov.br/SefinNacional', 'restrita' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional'],
   'adn'          => ['producao' => 'https://adn.nfse.gov.br', 'restrita' => 'https://adn.producaorestrita.nfse.gov.br'],

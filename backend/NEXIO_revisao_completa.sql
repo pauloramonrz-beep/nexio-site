@@ -16,6 +16,7 @@
 --   Parte 4  Acessos adicionais por pessoa da equipe (012)
 --   Parte 5  Correções da revisão "o que um hacker testa" (013):
 --            permissões por módulo interno, travas em mensagens e guias
+--   Parte 5B Uploads protegidos: 25 MB e bloqueio de arquivos com código (014)
 --   Parte 6  Conferência final
 --
 -- RESULTADO DA REVISÃO (14 testes de invasão + 17 itens jurídicos do site)
@@ -255,6 +256,15 @@ create trigger trava_doc_cliente before update on documentos for each row execut
 
 
 -- ---------------------------------------------------------------------
+-- PARTE 5B — Uploads protegidos (014): limite de 25 MB e bloqueio de arquivos com código
+-- ---------------------------------------------------------------------
+update storage.buckets set file_size_limit = 26214400 where id = 'documentos';
+drop policy if exists sto_bloqueia_ext on storage.objects;
+create policy sto_bloqueia_ext on storage.objects as restrictive for insert to authenticated
+  with check (bucket_id <> 'documentos'
+              or lower(name) !~ '\.(html?|xhtml|svg|js|mjs|php|exe|msi|bat|cmd|com|scr|sh|ps1|vbs|jar|apk)$');
+
+-- ---------------------------------------------------------------------
 -- PARTE 6 — Conferência final (aparece uma tabela: todas as linhas devem dizer "ok")
 -- ---------------------------------------------------------------------
 select 'Funções de senha'            as item, case when count(*) = 2 then 'ok' else 'FALTANDO' end as situacao
@@ -270,6 +280,8 @@ select 'Autenticador da equipe no banco', case when count(*) >= 8 then 'ok (' ||
 union all
 select 'Travas de mensagens e guias', case when count(*) = 2 then 'ok' else 'FALTANDO' end
   from pg_trigger where tgname in ('trava_msg_cliente','trava_doc_cliente')
+union all
+select 'Uploads protegidos', case when exists(select 1 from pg_policies where policyname='sto_bloqueia_ext') and exists(select 1 from storage.buckets where id='documentos' and file_size_limit=26214400) then 'ok' else 'FALTANDO' end
 union all
 select 'Equipe sem autenticador ativo', case when count(*) = 0 then 'ok' else count(*)::text || ' pessoa(s) sem autenticador' end
   from perfis p where p.tipo = 'equipe' and p.ativo

@@ -174,7 +174,7 @@
   /* logomarca: reduz para no máximo 600x240 px (fica nítida na impressão e leve para guardar) */
   N.lerLogo = function (file) {
     return new Promise(function (ok, erro) {
-      if (!file || !/^image\/(png|jpe?g|webp|svg\+xml)$/.test(file.type)) return erro(new Error('Envie a logomarca em PNG, JPG, WEBP ou SVG.'));
+      if (!file || !/^image\/(png|jpe?g|webp)$/.test(file.type)) return erro(new Error('Envie a logomarca em PNG, JPG ou WEBP.'));
       if (file.size > 5 * 1024 * 1024) return erro(new Error('A imagem passa de 5 MB.'));
       var fr = new FileReader(); fr.onerror = function () { erro(new Error('Não consegui ler a imagem.')); };
       fr.onload = function () { var im = new Image(); im.onerror = function () { erro(new Error('Imagem inválida.')); };

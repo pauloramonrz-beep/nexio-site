@@ -77,6 +77,7 @@
   }
 
   function readFile(file, cb) {
+    if (/\.(html?|xhtml|svg|js|mjs|php|exe|msi|bat|cmd|com|scr|sh|ps1|vbs|jar|apk)$/i.test(file.name || '')) { alertBox('Por segurança, esse tipo de arquivo não pode ser enviado. Envie em PDF, imagem, planilha, XML ou compactado (.zip).'); return; }
     if (file.size > ((window.NX && NX.realMode) ? 25 * 1024 * 1024 : MAX_FILE)) { alertBox((window.NX && NX.realMode) ? 'Cada arquivo pode ter até 25 MB.' : 'No protótipo, cada arquivo pode ter até 1,5 MB.'); return; }
     var r = new FileReader();
     r.onload = function () { cb({ nome: file.name, data: r.result, size: file.size }); };

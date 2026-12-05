@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* impede abrir dentro de outro site (clickjacking) */try{if(top!==self&&top.location.host!==location.host)throw 0;}catch(x){top.location=location.href;}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal do Cliente | NEXIO</title>
 <meta name="robots" content="noindex">
@@ -21,14 +23,14 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202612012009"></script>
-<script src="/assets/auth.js?v=202612012009"></script>
-<script src="/assets/sync.js?v=202612012009"></script>
-<script src="/assets/blog.js?v=202612012009"></script>
-<script src="/assets/explorer.js?v=202612012009"></script>
-<script src="/assets/analise.js?v=202612012009"></script>
-<script src="/assets/relatorios.js?v=202612012009"></script>
-<script src="/assets/nfse.js?v=202612012009"></script>
+<script src="/assets/store.js?v=202612050145"></script>
+<script src="/assets/auth.js?v=202612050145"></script>
+<script src="/assets/sync.js?v=202612050145"></script>
+<script src="/assets/blog.js?v=202612050145"></script>
+<script src="/assets/explorer.js?v=202612050145"></script>
+<script src="/assets/analise.js?v=202612050145"></script>
+<script src="/assets/relatorios.js?v=202612050145"></script>
+<script src="/assets/nfse.js?v=202612050145"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('nexio_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -403,7 +405,7 @@ function config(){if(NXN.ativo()&&!CERTCHK[S.cid]){CERTCHK[S.cid]=1;NXN.certStat
   '<div class="cols"><section class="card"><h2>Notas fiscais</h2><form id="nfc" class="grid"><label>Série do RPS/DPS<input name="serie" value="'+e(nf.serie)+'"></label><label>Próximo número<input name="proximo" type="number" min="1" value="'+e(nf.proximo)+'"></label><label style="grid-column:1/-1">Descrição padrão do serviço<textarea name="desc" placeholder="Ex.: Consulta médica">'+e(nf.desc)+'</textarea></label><label style="grid-column:1/-1">Enviar cópia das notas para (e-mail)<input name="copia" type="email" value="'+e(nf.copia)+'"></label><label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="enviarTomador" '+(nf.enviarTomador?'checked':'')+' style="width:auto;min-height:auto">Enviar a nota automaticamente ao e-mail do tomador</label><div><button class="btn b-blue">Salvar</button></div></form>'+
     '<h3 style="margin:22px 0 6px">Logomarca na nota fiscal</h3><p class="help" style="margin:0 0 10px">Aparece no topo do DANFSe (a versão em PDF da nota, no padrão do Portal Nacional). Use PNG com fundo transparente, se tiver.</p>'+
     ((nf.logo)?'<div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><img src="'+nf.logo+'" alt="Logomarca atual" style="max-height:70px;max-width:220px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff"><button type="button" class="btn b-text" id="nflogox" style="color:var(--bad)">Remover logomarca</button></div>':'')+
-    '<label>'+(nf.logo?'Trocar logomarca':'Enviar logomarca')+'<input type="file" id="nflogo" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label></section>'+
+    '<label>'+(nf.logo?'Trocar logomarca':'Enviar logomarca')+'<input type="file" id="nflogo" accept="image/png,image/jpeg,image/webp"></label></section>'+
   '<section class="card"><h2>Como quero receber avisos</h2><form id="ntc" style="display:flex;flex-direction:column;gap:10px">'+[['portal','No portal (sino)',true],['email','Por e-mail',false]].map(function(o){return '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500"><input type="checkbox" name="'+o[0]+'" '+(np[o[0]]?'checked':'')+(o[2]?' disabled':'')+' style="width:auto;min-height:auto">'+o[1]+'</label>';}).join('')+
     '<p class="help">Você recebe: novos documentos e guias, lembretes de vencimento, guias vencidas, comunicados, mensagens e licenças vencendo.</p><div><button class="btn b-blue">Salvar</button></div></form></section></div>'+privacidadeHTML());bindPrivacidade();
   var cf=document.getElementById('cf');if(cf)cf.onsubmit=function(ev){ev.preventDefault();var fd=new FormData(cf),file=fd.get('arq');if(!file||!/\.(pfx|p12)$/i.test(file.name)){NX.toast('Envie um arquivo .pfx ou .p12.');return;}

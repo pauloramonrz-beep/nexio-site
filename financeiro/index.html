@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* impede abrir dentro de outro site (clickjacking) */try{if(top!==self&&top.location.host!==location.host)throw 0;}catch(x){top.location=location.href;}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controle Financeiro | NEXIO Inteligência Contábil</title>
 <meta name="robots" content="noindex">
@@ -68,10 +70,10 @@ td select{min-height:36px;padding:6px 8px;font-size:13px}
 input.sm{min-height:36px}
 #tc input{min-height:36px;padding:6px 8px}
 </style>
-<script src="/assets/fin-export.js?v=202611251103"></script>
+<script src="/assets/fin-export.js?v=202612050145"></script>
 <script>document.write('<style>'+NXF.FILTRO_CSS+NXF.DRE_CSS.replace(/font-size:12px/,'font-size:13px')+' table.dre{min-width:520px}</style>');</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/auth.js?v=202611251103"></script>
+<script src="/assets/auth.js?v=202612050145"></script>
 <script>
 (function(){var cid=null;try{cid=sessionStorage.getItem('nx_client');}catch(e){}
 if(!cid){(window.top||window).location.href='/portal/';return;}
