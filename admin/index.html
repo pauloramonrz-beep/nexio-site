@@ -22,15 +22,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612101850"></script>
-<script src="/assets/auth.js?v=202612101850"></script>
-<script src="/assets/sync.js?v=202612101850"></script>
-<script src="/assets/explorer.js?v=202612101850"></script>
-<script src="/assets/fin-export.js?v=202612101850"></script>
-<script src="/assets/blog.js?v=202612101850"></script>
-<script src="/assets/analise.js?v=202612101850"></script>
-<script src="/assets/relatorios.js?v=202612101850"></script>
-<script src="/assets/nfse.js?v=202612101850"></script>
+<script src="/assets/store.js?v=202612102024"></script>
+<script src="/assets/auth.js?v=202612102024"></script>
+<script src="/assets/sync.js?v=202612102024"></script>
+<script src="/assets/explorer.js?v=202612102024"></script>
+<script src="/assets/fin-export.js?v=202612102024"></script>
+<script src="/assets/blog.js?v=202612102024"></script>
+<script src="/assets/analise.js?v=202612102024"></script>
+<script src="/assets/relatorios.js?v=202612102024"></script>
+<script src="/assets/nfse.js?v=202612102024"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -1444,6 +1444,7 @@ function revalidarDAS(){if(!db||!db.tasks||!db.procT||db.revalDAS1)return;var mu
 EX.revalidarDAS=revalidarDAS;
 
 /* ---------- atualização automática entre painel e portal ---------- */
+window.addEventListener('nxs-mesclou',function(){if(window.NXS&&NXS.modo)NXS.atualizar(function(){if(document.querySelector('dialog[open]'))return;var y=window.scrollY;render();window.scrollTo(0,y);});});
 setInterval(function(){if(!real()||!window.NXS||!NXS.modo||document.visibilityState!=='visible')return;
   if(document.querySelector('dialog[open]'))return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   var antes=localStorage.getItem(NXS.chave);NXS.atualizar(function(){if(localStorage.getItem(NXS.chave)!==antes){var y=window.scrollY;render();window.scrollTo(0,y);}});},20000);
