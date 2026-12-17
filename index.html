@@ -155,10 +155,11 @@ footer .logo{color:#fff}
 <a href="#planos">Planos</a>
 <a href="#certificado">Certificado e marcas</a>
 <a href="#historia">Quem somos</a>
+<a href="#contato">Contato</a>
 <a href="/blog/">Blog</a>
 <a href="/equipe/" class="team-link">Área da equipe</a>
 <a href="/portal/" class="client-link">Área do cliente</a>
-<a href="https://wa.me/5511930790457" class="btn btn-primary">Fale conosco</a>
+<a href="#contato" class="btn btn-primary">Fale conosco</a>
 </nav>
 </div>
 </header>
@@ -284,6 +285,69 @@ footer .logo{color:#fff}
 </div>
 <p class="team-hint">Passe o mouse (ou toque) na foto para conhecer a trajetória.</p>
 </div>
+</section>
+
+<section id="contato" class="light">
+<style>
+#contato .ct-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:start}
+#contato h2{margin:0 0 10px}#contato .ct-lead{color:var(--muted);font-size:17px;line-height:1.6;margin:0 0 18px}
+#contato ul{margin:0;padding-left:20px;color:var(--ink);line-height:1.9}
+#ctf{background:#fff;border:1px solid var(--lineL);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(14,26,69,.08);display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#ctf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:var(--ink)}
+#ctf .full{grid-column:1/-1}
+#ctf input,#ctf select,#ctf textarea{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border:1.5px solid var(--lineL);border-radius:10px;color:var(--ink);background:#fff;width:100%;box-sizing:border-box}
+#ctf input:focus,#ctf select:focus,#ctf textarea:focus{outline:3px solid rgba(7,64,239,.25);border-color:var(--blue)}
+#ctf .ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;line-height:1.5}
+#ctf .ck input{width:auto;margin-top:3px}
+#ctf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#ctf button{grid-column:1/-1;justify-content:center;border:0;cursor:pointer;font-size:17px;padding:15px}
+#ctmsg{grid-column:1/-1;margin:0;font-size:15px}
+#ctok{display:none;background:#fff;border:1px solid var(--lineL);border-radius:18px;padding:30px;text-align:center}
+#ctok h3{margin:0 0 8px;color:var(--blue2);font-size:24px}
+@media(max-width:860px){#contato .ct-grid{grid-template-columns:1fr}#ctf{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<div class="ct-grid">
+<div>
+<h2>Fale com a NEXIO</h2>
+<p class="ct-lead">Conte rapidinho o que você precisa. Um contador da nossa equipe responde pelo WhatsApp ou e-mail, normalmente no mesmo dia útil.</p>
+<ul><li>Abertura de empresa e saída do MEI</li><li>Troca de contador sem dor de cabeça</li><li>Simples Nacional para profissionais da saúde e prestadores de serviço</li><li>Imposto de Renda e certificado digital</li></ul>
+<p class="ct-lead" style="margin-top:18px;font-size:15px">Prefere conversar agora? <a href="https://wa.me/5511930790457" style="color:var(--blue);font-weight:700">Chame no WhatsApp</a>.</p>
+</div>
+<div>
+<form id="ctf" novalidate>
+<label>Seu nome*<input name="nome" required maxlength="120" autocomplete="name"></label>
+<label>WhatsApp*<input name="telefone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+<label>E-mail<input name="email" type="email" maxlength="150" autocomplete="email"></label>
+<label>Empresa (se já tiver)<input name="empresa" maxlength="150" autocomplete="organization"></label>
+<label>Cidade / UF<input name="cidade" maxlength="80" placeholder="Ex.: Manaus/AM"></label>
+<label>Como podemos ajudar?<select name="interesse"><option value="">Selecione</option><option>Abrir uma empresa</option><option>Trocar de contador</option><option>Sair do MEI</option><option>Contabilidade para profissional da saúde</option><option>MEI</option><option>Imposto de Renda (pessoa física)</option><option>Certificado digital</option><option>Registro de marca</option><option>Outro assunto</option></select></label>
+<label class="full">Mensagem<textarea name="mensagem" rows="4" maxlength="2000" placeholder="Ex.: sou dentista, emito notas pelo CPF e quero abrir um CNPJ."></textarea></label>
+<label class="hp" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off"></label>
+<label class="ck full"><input type="checkbox" name="consentimento" required><span>Autorizo a NEXIO a usar estes dados para responder ao meu contato e enviar a proposta, conforme a <a href="/privacidade/" style="color:var(--blue)">Política de Privacidade</a>.</span></label>
+<button type="submit" class="btn btn-primary">Enviar mensagem</button>
+<p id="ctmsg" role="status" aria-live="polite"></p>
+</form>
+<div id="ctok" role="status"><h3>Recebemos sua mensagem!</h3><p style="color:var(--muted);font-size:16px;line-height:1.6">Um contador da NEXIO vai falar com você em breve. Se preferir adiantar, chame agora no WhatsApp.</p><a href="https://wa.me/5511930790457" class="btn btn-primary" style="margin-top:8px">Chamar no WhatsApp</a></div>
+</div>
+</div>
+</div>
+<script>
+(function(){var f=document.getElementById('ctf'),m=document.getElementById('ctmsg'),t0=Date.now(),U='https://pctwjndleohoidikiwcv.supabase.co/rest/v1/contatos_site',K='sb_publishable_U8jK8tPwRuQ4xQGARUHHWg_UWz8Potv';
+var tel=f.telefone;tel.addEventListener('input',function(){var d=tel.value.replace(/\D/g,'').slice(0,11);tel.value=d.length>10?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):d.length>6?'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6):d.length>2?'('+d.slice(0,2)+') '+d.slice(2):d;});
+f.addEventListener('submit',function(ev){ev.preventDefault();m.style.color='#B42318';var v=function(n){return (f[n].value||'').trim();};
+  if(v('site')||Date.now()-t0<3000){m.textContent='Não foi possível enviar. Tente novamente em alguns segundos.';return;}
+  if(v('nome').length<2){m.textContent='Informe seu nome.';f.nome.focus();return;}
+  if(v('telefone').replace(/\D/g,'').length<10){m.textContent='Informe um WhatsApp com DDD.';f.telefone.focus();return;}
+  if(v('email')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){m.textContent='Confira o e-mail.';f.email.focus();return;}
+  if(!f.consentimento.checked){m.textContent='Marque a autorização para podermos responder.';return;}
+  var b=f.querySelector('button');b.disabled=true;b.textContent='Enviando…';m.textContent='';
+  var dados={nome:v('nome'),telefone:v('telefone'),email:v('email')||null,empresa:v('empresa')||null,cidade:v('cidade')||null,interesse:v('interesse')||null,mensagem:v('mensagem')||null,origem_pagina:(location.pathname+location.search).slice(0,200),consentimento:true};
+  fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K,Prefer:'return=minimal'},body:JSON.stringify(dados)}).then(function(r){
+    if(r.ok){f.style.display='none';document.getElementById('ctok').style.display='block';return;}
+    return r.text().then(function(x){b.disabled=false;b.textContent='Enviar mensagem';m.textContent=/envio_repetido/.test(x)?'Já recebemos uma mensagem deste número agora há pouco. Em breve falamos com você.':/limite_envios/.test(x)?'Muitas mensagens agora. Tente em alguns minutos ou chame no WhatsApp.':'Não foi possível enviar agora. Chame a gente no WhatsApp: (11) 93079-0457.';});
+  }).catch(function(){b.disabled=false;b.textContent='Enviar mensagem';m.textContent='Sem conexão. Tente de novo ou chame no WhatsApp: (11) 93079-0457.';});});})();
+</script>
 </section>
 
 <section class="cta">

@@ -22,15 +22,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612102024"></script>
-<script src="/assets/auth.js?v=202612102024"></script>
-<script src="/assets/sync.js?v=202612102024"></script>
-<script src="/assets/explorer.js?v=202612102024"></script>
-<script src="/assets/fin-export.js?v=202612102024"></script>
-<script src="/assets/blog.js?v=202612102024"></script>
-<script src="/assets/analise.js?v=202612102024"></script>
-<script src="/assets/relatorios.js?v=202612102024"></script>
-<script src="/assets/nfse.js?v=202612102024"></script>
+<script src="/assets/store.js?v=202612171548"></script>
+<script src="/assets/auth.js?v=202612171548"></script>
+<script src="/assets/sync.js?v=202612171548"></script>
+<script src="/assets/explorer.js?v=202612171548"></script>
+<script src="/assets/fin-export.js?v=202612171548"></script>
+<script src="/assets/blog.js?v=202612171548"></script>
+<script src="/assets/analise.js?v=202612171548"></script>
+<script src="/assets/relatorios.js?v=202612171548"></script>
+<script src="/assets/nfse.js?v=202612171548"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -2659,7 +2659,18 @@ function crmImportar(file){var C=crmExt(),staffPor=function(n){n=String(n||'').t
           C.indic.push({id:NX.uid(),planilha:key,data:d10(r[ix('data da')]),parc:p.id,cliente:String(r[ix('cliente')]||''),contato:String(r[ix('contato')]||''),prod:String(r[ix('produto')]||''),por:staffPor(r[ix('quem indicou')]),status:String(r[ix('status')]||'Indicado'),fechEm:d10(r[ix('data de fech')]),valor:num(r[ix('valor fechado')]),pct:pc?(pc<=1?pc*100:pc):'',meses:num(r[ix('nº meses')])||'',recebido:num(r[ix('comissão recebida')])});res.indic++;});}}
     logEq('Importou planilha comercial',res.leads+' lead(s) novo(s), '+res.atual+' atualizado(s), '+res.indic+' indicação(ões)',null);persist();return res;});});}
 
-EX.crm=function(){var C=crmExt(),t=NX.today(),mes=CRM.mes||NX.ym(),ant=NX.shiftMonth(mes,-1),L=C.leads.filter(function(l){return !l.excluido;});
+/* ---------- FORMULÁRIO DO SITE → LEAD (backend/015) ---------- */
+function crmSite(depois){if(!real()||!can('comercial')||CRM._sync)return;CRM._sync=1;
+  NXA.sb.from('contatos_site').update({status:'lead',tratado_em:new Date().toISOString(),tratado_por:S.user.id}).eq('status','novo').select().then(function(r){CRM._sync=0;
+    if(r.error||!r.data||!r.data.length)return;var C=crmExt(),hj=NX.today(),n=0;if(C.orig.indexOf('Site')<0)C.orig.push('Site');
+    r.data.forEach(function(ct){if(C.leads.some(function(l){return l.siteId===ct.id;}))return;var d=String(ct.criado_em||'');
+      var l={id:NX.uid(),siteId:ct.id,criado:hj,criadoPor:'Formulário do site',ativ:[],nome:ct.nome,empresa:ct.empresa||'',tel:ct.telefone||'',email:ct.email||'',cidade:ct.cidade||'',origem:'Site',servico:ct.interesse||'',etapa:'novo',etapaEm:hj,resp:S.user.id,prox:'Responder contato do site',proxData:hj,obs:ct.mensagem||''};
+      crmAtiv(l,'Formulário do site','Enviado em '+(d?new Date(d).toLocaleString('pt-BR'):'—')+(ct.interesse?' · '+ct.interesse:'')+(ct.mensagem?': '+ct.mensagem:''));C.leads.push(l);n++;
+      NXA.sb.from('contatos_site').update({lead_id:l.id}).eq('id',ct.id).then(function(){});});
+    if(!n)return;logEq('Recebeu contato do site',n+' novo(s) lead(s)',null);persist();NX.toast(n===1?'Novo contato pelo site: '+r.data[0].nome+'. Já está no funil como Novo lead.':n+' novos contatos pelo site. Já estão no funil como Novo lead.');
+    if(location.hash.indexOf('#/crm')===0)EX.crm();if(depois)depois();});}
+setInterval(function(){if(document.visibilityState==='visible')try{crmSite();}catch(x){}},90000);
+EX.crm=function(){try{crmSite();}catch(x){}var C=crmExt(),t=NX.today(),mes=CRM.mes||NX.ym(),ant=NX.shiftMonth(mes,-1),L=C.leads.filter(function(l){return !l.excluido;});
   var q=CRM.q.toLowerCase(),filt=function(l){return (!CRM.resp||l.resp===CRM.resp)&&(!CRM.orig||l.origem===CRM.orig)&&(!q||((l.empresa||'')+' '+l.nome+' '+(l.tel||'')+' '+(l.email||'')+' '+(l.doc||'')).toLowerCase().indexOf(q)>-1);};
   var tabs=[['funil','Funil de vendas'],['lista','Todos os leads'],['acoes','Próximas ações'],['ind','Indicadores'],['metas','Metas e resultados'],['parc','Parceiros e comissões'],['net','Networking']];
   var ativos=L.filter(crmAtivo),atras=ativos.filter(function(l){return l.proxData&&l.proxData<t;}),hoje=ativos.filter(function(l){return l.proxData===t;});
