@@ -1,0 +1,30 @@
+{
+ "name": "NEXIO · Painel da equipe",
+ "short_name": "NEXIO Equipe",
+ "lang": "pt-BR",
+ "start_url": "/admin/#/painel",
+ "scope": "/admin/",
+ "id": "/admin/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0740EF",
+ "theme_color": "#0740EF",
+ "icons": [
+  {
+   "src": "/assets/favicon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icone-nexio-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icone-nexio-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

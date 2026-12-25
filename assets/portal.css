@@ -90,7 +90,7 @@ dialog h2{color:var(--blue2);font-size:20px}
 .login h1{font-size:24px;color:var(--ink)}
 .help{font-size:13px;color:var(--muted);margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:760px){.side{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px}.logo{margin:0 12px 0 0}.role{display:none}.side .foot{display:none}.side a.nav{padding:8px 10px}.main{padding:20px 16px 50px}.cal-d{min-height:60px}.ev{font-size:10px}}
+@media(max-width:760px){.cal-d{min-height:60px}.ev{font-size:10px}}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .fold{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;cursor:pointer;min-height:68px;font:inherit;color:var(--ink)}
 .fold:hover{border-color:var(--blue);background:var(--infob)}
@@ -219,3 +219,59 @@ button.xp-tg:hover{background:#E6ECFB}
 tr[draggable="true"]{cursor:grab}
 /* menu lateral fixo: rola sozinho, sem arrastar a área de conteúdo */
 @media(min-width:761px){.app{flex-wrap:nowrap;align-items:flex-start}.side{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:6px}}
+
+/* ===================== CELULAR: layout de aplicativo ===================== */
+.mtop,.mtab,.mov{display:none}
+@media(max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+  body.m-open{overflow:hidden}
+  .app,.app.min{display:block;min-height:100vh;padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .mtop{display:flex;position:fixed;top:0;left:0;right:0;z-index:60;height:56px;padding:env(safe-area-inset-top) 12px 0 6px;box-sizing:content-box;background:var(--blue);color:#fff;align-items:center;gap:8px;box-shadow:0 2px 12px rgba(14,26,69,.18)}
+  .mbtn{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
+  .mbtn:active{background:rgba(255,255,255,.15)}
+  .mtit{flex:1;min-width:0;font:700 17px 'Space Grotesk',Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mlogo{display:flex;align-items:center}.mlogo img{height:30px;width:30px;border-radius:8px;background:#fff;padding:3px;box-sizing:border-box}
+  .app .side,.app.min .side{position:fixed;top:0;bottom:0;left:0;z-index:80;width:min(84vw,320px);height:100%;max-height:none;flex:none;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .25s ease;box-shadow:none}
+  body.m-open .app .side{transform:none;box-shadow:8px 0 30px rgba(14,26,69,.35)}
+  .app.min .side .logo,.app.min .side .role,.app.min .side .foot{display:flex}
+  .app .side .role{display:block}.app .side .foot{display:flex}
+  .side-toggle{display:none!important}
+  .app.min .side a.nav{justify-content:flex-start;padding:12px}.app.min .side a.nav .lbl{display:inline}.app.min .side a.nav .cnt{position:static}
+  .nxv{width:100%;height:100%;max-height:none;border-radius:0}
+  .app .side a.nav{padding:12px;font-size:15px}
+  .mov{display:block;position:fixed;inset:0;z-index:70;background:rgba(10,20,50,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.m-open .mov{opacity:1;pointer-events:auto}
+  .mtab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(14,26,69,.07)}
+  .mtab .mt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:4px 2px;color:var(--muted);text-decoration:none;font:600 11px Inter,sans-serif;position:relative;background:none;border:0;cursor:pointer}
+  .mtab .mt svg{width:22px;height:22px;flex:none}
+  .mtab .mt .mtl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mtab .mt[aria-current="page"]{color:var(--blue)}
+  .mtab .mt[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--blue)}
+  .mtab .mt .cnt{position:absolute;top:5px;left:calc(50% + 5px);background:#E5484D;color:#fff;font-size:10px;line-height:16px;min-width:16px;text-align:center;border-radius:999px;padding:0 4px}
+  .main{padding:16px 14px 28px;min-width:0}
+  .page-h{margin-bottom:16px;gap:10px;align-items:flex-start}
+  .page-h h1{font-size:22px}.page-h p{font-size:14px}
+  .page-h .row{width:100%;flex-wrap:wrap;gap:8px}
+  .card{padding:16px;border-radius:14px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-4px;margin-right:-4px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{white-space:nowrap;flex:none;padding:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpis>*{padding:14px!important;min-width:0}
+  .kpi strong{font-size:22px}.kpi span{font-size:12px}
+  .row{flex-wrap:wrap}
+  .btn{min-height:44px}
+  input,select,textarea{font-size:16px!important}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+  .tbl table{min-width:560px}
+  .fkg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .fk{padding:12px!important}.fk b,.fk strong{font-size:18px!important}
+  .kanban{grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:82vw;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  .kanban>*{scroll-snap-align:start}
+  dialog{width:100%;max-width:100%;max-height:92vh;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  dialog form{padding:20px 16px}
+  dialog .grid,.grid{grid-template-columns:1fr!important}
+  .toast,#toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:760px) and (display-mode:standalone){.mtop{padding-top:max(env(safe-area-inset-top),10px)}}

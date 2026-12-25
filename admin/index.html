@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* impede abrir dentro de outro site (clickjacking) */try{if(top!==self&&top.location.host!==location.host)throw 0;}catch(x){top.location=location.href;}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXIO Equipe">
 <title>Painel da Equipe | NEXIO</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0740EF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202611282056">
+<link rel="stylesheet" href="/assets/portal.css?v=202612251537">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -22,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612171548"></script>
-<script src="/assets/auth.js?v=202612171548"></script>
-<script src="/assets/sync.js?v=202612171548"></script>
-<script src="/assets/explorer.js?v=202612171548"></script>
-<script src="/assets/fin-export.js?v=202612171548"></script>
-<script src="/assets/blog.js?v=202612171548"></script>
-<script src="/assets/analise.js?v=202612171548"></script>
-<script src="/assets/relatorios.js?v=202612171548"></script>
-<script src="/assets/nfse.js?v=202612171548"></script>
+<script src="/assets/store.js?v=202612251538"></script>
+<script src="/assets/auth.js?v=202612251538"></script>
+<script src="/assets/sync.js?v=202612251538"></script>
+<script src="/assets/explorer.js?v=202612251538"></script>
+<script src="/assets/fin-export.js?v=202612251538"></script>
+<script src="/assets/blog.js?v=202612251538"></script>
+<script src="/assets/analise.js?v=202612251538"></script>
+<script src="/assets/relatorios.js?v=202612251538"></script>
+<script src="/assets/nfse.js?v=202612251538"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -2953,5 +2958,6 @@ setInterval(function(){if(GC.tok&&Date.now()<GC.exp&&GC.sync&&Date.now()-GC.sync
 render();
 })();
 </script>
+<script src="/assets/mobile.js?v=202612251538"></script>
 </body>
 </html>
