@@ -1,5 +1,8 @@
 /* Celular: barra superior, menu lateral deslizante e atalhos embaixo (estilo aplicativo). */
 (function(){
+  /* No Safari/Chrome (fora do app instalado) a página não vai por baixo da barra de status: evita o topo apagado. */
+  var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(!instalado){var vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1');}
   var area=location.pathname.indexOf('/portal')===0?'portal':'admin';
   var ATALHOS={admin:['painel','agenda','clientes','mensagens'],portal:['inicio','arquivos','mensagens','notas','financeiro']};
   var MENU='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';

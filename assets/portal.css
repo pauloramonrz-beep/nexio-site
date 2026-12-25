@@ -228,6 +228,8 @@ tr[draggable="true"]{cursor:grab}
   body.m-open{overflow:hidden}
   .app,.app.min{display:block;min-height:100vh;padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
   .mtop{display:flex;position:fixed;top:0;left:0;right:0;z-index:60;height:56px;padding:env(safe-area-inset-top) 12px 0 6px;box-sizing:content-box;background:var(--blue);color:#fff;align-items:center;gap:8px;box-shadow:0 2px 12px rgba(14,26,69,.18)}
+  .mtop::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:160px;background:var(--blue)}
+  .mtab::after{content:"";position:absolute;left:0;right:0;top:100%;height:160px;background:#fff}
   .mbtn{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
   .mbtn:active{background:rgba(255,255,255,.15)}
   .mtit{flex:1;min-width:0;font:700 17px 'Space Grotesk',Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
