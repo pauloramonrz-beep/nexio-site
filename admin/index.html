@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0740EF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612251542">
+<link rel="stylesheet" href="/assets/portal.css?v=202612251549">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612251542"></script>
-<script src="/assets/auth.js?v=202612251542"></script>
-<script src="/assets/sync.js?v=202612251542"></script>
-<script src="/assets/explorer.js?v=202612251542"></script>
-<script src="/assets/fin-export.js?v=202612251542"></script>
-<script src="/assets/blog.js?v=202612251542"></script>
-<script src="/assets/analise.js?v=202612251542"></script>
-<script src="/assets/relatorios.js?v=202612251542"></script>
-<script src="/assets/nfse.js?v=202612251542"></script>
+<script src="/assets/store.js?v=202612251549"></script>
+<script src="/assets/auth.js?v=202612251549"></script>
+<script src="/assets/sync.js?v=202612251549"></script>
+<script src="/assets/explorer.js?v=202612251549"></script>
+<script src="/assets/fin-export.js?v=202612251549"></script>
+<script src="/assets/blog.js?v=202612251549"></script>
+<script src="/assets/analise.js?v=202612251549"></script>
+<script src="/assets/relatorios.js?v=202612251549"></script>
+<script src="/assets/nfse.js?v=202612251549"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -1466,6 +1466,34 @@ var _row=rowHTML;rowHTML=function(t,byObr){var h=_row(t,byObr),tp=db.procT&&db.p
   if(rq){var tmp=document.createElement('tbody');tmp.innerHTML=h;var td=tmp.querySelectorAll('td')[6];if(td){td.innerHTML=rq.map(function(x){var id=(t.docs||{})[x.nome],d=id&&db.files.filter(function(f){return f.id===id&&!f.deleted;})[0];return d?'<button class="btn b-text" data-doc="'+d.id+'" style="padding:0;display:block;text-align:left">✓ '+e(x.nome)+'</button>':'<span style="display:block;color:var(--muted)">○ falta '+e(x.nome)+'</span>';}).join('');}h=tmp.innerHTML;}if(!can('statusAll'))return h;
   return h.replace('<td>'+av(t.resp)+'</td>','<td>'+respSel('data-rs',t.id,t.resp,'Responsável por '+t.titulo)+'</td>');};
 var _procs=processos;processos=function(){revalidarDAS();return _procs.apply(this,arguments);};
+/* ---------- PROCESSOS: resumo clicável, ações agrupadas e filtros recolhíveis ---------- */
+var _procs2=processos;processos=function(){var r=_procs2.apply(this,arguments);try{procTopo();}catch(x){console.error(x);}return r;};
+function procTopo(){var P=S.pr,g=function(id){return document.getElementById(id);};if(!g('prc'))return;
+  /* 1) ações: competência como seletor único + "Mais ações" */
+  var hd=root.querySelector('.page-h .row');if(hd&&g('cprev')&&!g('pcomp')){var pv=g('cprev'),nx=g('cnext');
+    var cmp=document.createElement('div');cmp.id='pcomp';cmp.className='pcomp';cmp.appendChild(pv);var lb=document.createElement('span');lb.className='pcomp-l';lb.textContent=NX.monthLabel?NX.monthLabel(P.comp):NX.fcomp(P.comp);cmp.appendChild(lb);cmp.appendChild(nx);pv.className=nx.className='pcomp-b';pv.textContent='‹';nx.textContent='›';
+    var mais=document.createElement('details');mais.className='pmais';mais.innerHTML='<summary class="btn b-line">Mais ações ▾</summary><div class="pmais-m"></div>';var mm=mais.querySelector('.pmais-m');
+    ['gen','genprox'].forEach(function(id){if(g(id))mm.appendChild(g(id));});var ag=hd.querySelector('a[href="#/agenda"]');if(ag)mm.appendChild(ag);mm.querySelectorAll('.btn').forEach(function(b){b.className='btn b-text';});
+    hd.insertBefore(cmp,hd.firstChild);var nv=g('newt');if(mm.children.length)hd.insertBefore(mais,nv?nv.nextSibling:null);
+    document.addEventListener('click',function(ev){if(!mais.contains(ev.target))mais.removeAttribute('open');});}
+  /* 2) resumo da competência (sem o filtro de status) */
+  var card=g('prc').parentNode;if(!g('prsum')&&card){var st=P.st;P.st='';var L=filtered();P.st=st;var n=L.length,ok=L.filter(function(t){return t.status==='ok';}).length,at=L.filter(late).length,
+      sem=L.filter(function(t){var d=new Date();d.setDate(d.getDate()+7);return t.status!=='ok'&&t.venc&&t.venc>=NX.today()&&t.venc<=d.toISOString().slice(0,10);}).length,pct=n?Math.round(ok/n*100):0,me=S.user.id;
+    var chip=function(k,lab,v,cor){return '<button type="button" class="pchip'+((P.st||'')===k?' on':'')+'" data-pst="'+k+'" style="--c:'+cor+'"><b>'+v+'</b><span>'+lab+'</span></button>';};
+    var sm=document.createElement('div');sm.id='prsum';sm.className='prsum';
+    sm.innerHTML='<div class="prsum-top"><div><b>Competência '+(NX.monthLabel?NX.monthLabel(P.comp):NX.fcomp(P.comp))+'</b><span>'+ok+' de '+n+' concluídas</span></div><div class="prsum-pct">'+pct+'%</div></div><div class="bar-track prsum-bar"><i style="width:'+pct+'%;background:#00A36C"></i></div>'+
+      '<div class="pchips">'+chip('','Todas',n,'var(--blue2)')+chip('late','Atrasadas',at,'var(--bad)')+chip('nao','Não iniciadas',L.filter(function(t){return t.status==='nao';}).length,'#8D97B5')+chip('and','Em andamento',L.filter(function(t){return t.status==='and';}).length,'#0740EF')+chip('agu','Aguardando cliente',L.filter(function(t){return t.status==='agu';}).length,'#7B3FE4')+chip('ok','Concluídas',ok,'#00A36C')+
+      '<button type="button" class="pchip pme'+(P.resp===me?' on':'')+'" data-pme="1" style="--c:var(--blue)"><b>👤</b><span>Só as minhas</span></button>'+(sem?'<span class="psem">'+sem+' vencem nos próximos 7 dias</span>':'')+'</div>';
+    card.insertBefore(sm,card.firstChild);
+    sm.querySelectorAll('[data-pst]').forEach(function(b){b.onclick=function(){P.st=b.getAttribute('data-pst');processos();};});
+    sm.querySelector('[data-pme]').onclick=function(){P.resp=P.resp===me?'':me;processos();};}
+  /* 3) filtros: busca sempre visível, o resto recolhível (fechado no celular) */
+  var fq=g('fq'),fc=g('fc');if(fq&&fc&&!g('pfil')){var row=fc.closest('.row');if(row){var lbq=fq.closest('label');var ativos=['resp','setor','st'].filter(function(k){return P[k];}).length+(P.grp!=='depto'?1:0);
+    var dt=document.createElement('details');dt.id='pfil';dt.className='pfil';if(window.innerWidth>760||S.prFilAberto)dt.open=true;
+    dt.innerHTML='<summary>Filtros e agrupamento'+(ativos?' <span class="pfil-n">'+ativos+'</span>':'')+'</summary>';dt.addEventListener('toggle',function(){S.prFilAberto=dt.open;});
+    var busca=document.createElement('div');busca.className='pbusca';if(lbq){fq.placeholder='Buscar cliente ou demanda';busca.appendChild(fq);lbq.remove();}
+    row.parentNode.insertBefore(busca,row);row.parentNode.insertBefore(dt,row);dt.appendChild(row);}}}
+
 var _pt=pTabela;pTabela=function(el){_pt(el);var P=S.pr;
   el.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){P.setor=b.getAttribute('data-sx');processos();};});
   if(!can('statusAll'))return;
@@ -2958,6 +2986,6 @@ setInterval(function(){if(GC.tok&&Date.now()<GC.exp&&GC.sync&&Date.now()-GC.sync
 render();
 })();
 </script>
-<script src="/assets/mobile.js?v=202612251542"></script>
+<script src="/assets/mobile.js?v=202612251549"></script>
 </body>
 </html>
