@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="NEXIO">
 <title>Portal do Cliente | NEXIO</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0740EF">
+<meta name="theme-color" content="#0B1640">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612260059">
+<link rel="stylesheet" href="/assets/portal.css?v=202612260208">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -28,14 +28,14 @@
 <style>#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;padding:10mm}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>window.NX_REAL=true;</script>
-<script src="/assets/store.js?v=202612260059"></script>
-<script src="/assets/auth.js?v=202612260059"></script>
-<script src="/assets/sync.js?v=202612260059"></script>
-<script src="/assets/blog.js?v=202612260059"></script>
-<script src="/assets/explorer.js?v=202612260059"></script>
-<script src="/assets/analise.js?v=202612260059"></script>
-<script src="/assets/relatorios.js?v=202612260059"></script>
-<script src="/assets/nfse.js?v=202612260059"></script>
+<script src="/assets/store.js?v=202612260208"></script>
+<script src="/assets/auth.js?v=202612260208"></script>
+<script src="/assets/sync.js?v=202612260208"></script>
+<script src="/assets/blog.js?v=202612260208"></script>
+<script src="/assets/explorer.js?v=202612260208"></script>
+<script src="/assets/analise.js?v=202612260208"></script>
+<script src="/assets/relatorios.js?v=202612260208"></script>
+<script src="/assets/nfse.js?v=202612260208"></script>
 <script>
 (function(){
 NX.realMode=true;NX.useKey('nexio_cli_vazio');var db=NX.load(), e=NX.esc, S={cid:null,month:NX.ym(),filtro:'todos'};
@@ -86,7 +86,10 @@ function inicio(){
   var total=pagar.reduce(function(s,f){return s+(f.valor||0);},0);
   var prox=NX.obligationsFor(db,S.cid,NX.ym()).concat(NX.obligationsFor(db,S.cid,NX.shiftMonth(NX.ym(),1))).filter(function(o){return o.data>=t;}).slice(0,5);
   shell('inicio',head('Olá, '+e(function(n){var p=n.split(' ');return /^dra?\.$/i.test(p[0])?p.slice(0,2).join(' '):p[0];}(c.resp||c.nome)),'Tudo o que você precisa da sua contabilidade, em um só lugar.')+
-  avisosAtivos().map(function(a){return '<section class="card" style="border:2px solid var(--blue);margin-bottom:18px"><div class="row between" style="align-items:flex-start"><div><span class="tag info">Comunicado da NEXIO</span><h2 style="margin:8px 0 6px">'+e(a.titulo)+'</h2><p style="margin:0;white-space:pre-line">'+e(a.texto)+'</p></div><button class="btn b-line" data-lido="'+a.id+'">Marcar como lido</button></div></section>';}).join('')+'<div class="kpis"><a class="kpi main" href="#/arquivos"><span>Guias a pagar</span><strong>'+NX.brl(total)+'</strong></a><a class="kpi" href="#/arquivos"><span>Arquivos novos</span><strong>'+novos()+'</strong></a><a class="kpi" href="#/mensagens"><span>Mensagens novas</span><strong>'+unread()+'</strong></a><div class="kpi"><span>Seu plano</span><strong style="font-size:20px">'+e(c.plano)+'</strong></div></div>'+
+  avisosAtivos().map(function(a){return '<section class="card" style="border:2px solid var(--blue);margin-bottom:18px"><div class="row between" style="align-items:flex-start"><div><span class="tag info">Comunicado da NEXIO</span><h2 style="margin:8px 0 6px">'+e(a.titulo)+'</h2><p style="margin:0;white-space:pre-line">'+e(a.texto)+'</p></div><button class="btn b-line" data-lido="'+a.id+'">Marcar como lido</button></div></section>';}).join('')+(function(){var rest=NX.obligationsFor(db,S.cid,NX.ym()).filter(function(o){return o.data>=t;}).length,nx=pagar[0];
+    var tit=pagar.length?(pagar.length===1?'Falta pagar 1 guia.':'Faltam '+pagar.length+' guias a pagar.'):'Tudo em dia por aqui.';
+    var venc=nx&&nx.venc&&nx.venc<t,txt=nx?e(nx.titulo)+(nx.venc?(venc?' venceu em ':' vence em ')+NX.fdate(nx.venc):'')+(nx.valor?' · '+NX.brl(nx.valor):'')+(venc?'. Fale com a gente se precisar de ajuda para regularizar.':'. Pagando até o vencimento você mantém o desconto do Cliente Pontual.'):'Nenhuma guia pendente. Quando sair uma nova, ela aparece aqui.';
+    return '<section class="hero" aria-label="Situação do mês"><div><div class="hk">'+e(NX.monthLabel(NX.ym()))+'</div><h2>'+tit+'</h2><p>'+txt+'</p></div><div class="ha">'+(pagar.length?'<a class="p" href="#/arquivos">Ver guias</a>':'<a class="p" href="#/arquivos">Meus documentos</a>')+(nivel()!=='consulta'?'<a class="s" href="#/notas">Emitir nota fiscal</a>':'')+'<a class="s" href="#/mensagens">Falar com o contador</a></div>'+'<div class="hb"><span>'+(rest?rest+(rest===1?' obrigação ainda este mês':' obrigações ainda este mês')+' · a equipe NEXIO cuida de tudo':'Sem mais obrigações neste mês')+'</span></div></section>';})()+'<div class="kpis"><a class="kpi main" href="#/arquivos"><span>Guias a pagar</span><strong>'+NX.brl(total)+'</strong></a><a class="kpi" href="#/arquivos"><span>Arquivos novos</span><strong>'+novos()+'</strong></a><a class="kpi" href="#/mensagens"><span>Mensagens novas</span><strong>'+unread()+'</strong></a><div class="kpi"><span>Seu plano</span><strong style="font-size:20px">'+e(c.plano)+'</strong></div></div>'+
   '<section class="card" style="margin-bottom:18px"><div class="row between" style="align-items:center;margin-bottom:6px"><h2 style="margin:0">Calendário de vencimentos e obrigações</h2><div class="cal-nav" style="margin:0"><button class="btn b-line" id="ipm" aria-label="Mês anterior">‹</button><strong>'+NX.monthLabel(S.month)+'</strong><button class="btn b-line" id="inm" aria-label="Próximo mês">›</button></div></div>'+NX.calendarHTML(S.month,eventosMes(S.month))+'<p class="help" style="margin-top:10px"><span class="tag info">Obrigação / a pagar</span> <span class="tag bad">Vencida</span> <span class="tag ok">Paga</span></p></section>'+'<div class="cols"><section class="card"><h2>Guias para pagar</h2>'+(pagar.length?pagar.map(guiaRow).join(''):'<p class="empty">Nenhuma guia pendente. Tudo em dia!</p>')+'</section>'+
   '<section class="card"><h2>Próximas obrigações</h2>'+(prox.length?prox.map(function(o){return '<div class="list-item"><div><b>'+e(o.titulo)+'</b><small>'+e(o.desc||'')+'</small></div><span class="tag info">'+NX.fdate(o.data)+'</span></div>';}).join(''):'<p class="empty">Nenhuma obrigação nos próximos dias.</p>')+'<a class="btn b-text" href="#/calendario" style="margin-top:8px">Ver calendário completo</a></section></div>');
   bindDl();
@@ -599,6 +602,6 @@ window.addEventListener('focus',function(){if(NXS.modo&&!document.querySelector(
 render();
 })();
 </script>
-<script src="/assets/mobile.js?v=202612260059"></script>
+<script src="/assets/mobile.js?v=202612260208"></script>
 </body>
 </html>
