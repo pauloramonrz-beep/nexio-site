@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0740EF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612251549">
+<link rel="stylesheet" href="/assets/portal.css?v=202612260059">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612251549"></script>
-<script src="/assets/auth.js?v=202612251549"></script>
-<script src="/assets/sync.js?v=202612251549"></script>
-<script src="/assets/explorer.js?v=202612251549"></script>
-<script src="/assets/fin-export.js?v=202612251549"></script>
-<script src="/assets/blog.js?v=202612251549"></script>
-<script src="/assets/analise.js?v=202612251549"></script>
-<script src="/assets/relatorios.js?v=202612251549"></script>
-<script src="/assets/nfse.js?v=202612251549"></script>
+<script src="/assets/store.js?v=202612260059"></script>
+<script src="/assets/auth.js?v=202612260059"></script>
+<script src="/assets/sync.js?v=202612260059"></script>
+<script src="/assets/explorer.js?v=202612260059"></script>
+<script src="/assets/fin-export.js?v=202612260059"></script>
+<script src="/assets/blog.js?v=202612260059"></script>
+<script src="/assets/analise.js?v=202612260059"></script>
+<script src="/assets/relatorios.js?v=202612260059"></script>
+<script src="/assets/nfse.js?v=202612260059"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -1585,7 +1585,7 @@ var MODELO_PADRAO='CONTRATO DE PRESTAÇÃO DE SERVIÇOS CONTÁBEIS\n\n'+
 'CLÁUSULA 8ª — DO FORO\nFica eleito o foro da comarca de São Paulo/SP para dirimir quaisquer questões oriundas deste contrato.\n\nSão Paulo, {{DATA}}.';
 function modelo(){return db.contratoModelo||MODELO_PADRAO;}
 var EXT={3:'três',6:'seis',12:'doze',18:'dezoito',24:'vinte e quatro',36:'trinta e seis',48:'quarenta e oito'};
-function clausulaFid(k){var n=+k.fidelidade_meses||0;if(!n)return '';return 'CLÁUSULA 5ª-A — DA FIDELIDADE\nA CONTRATANTE adere ao período mínimo de permanência (fidelidade) de '+n+(EXT[n]?' ('+EXT[n]+')':'')+' meses, contados de '+fd(k.inicio)+', em contrapartida às condições comerciais do Plano Fidelidade NEXIO: mensalidade reduzida em relação ao plano sem fidelidade, 1º Certificado Digital e-CNPJ A1 gratuito, 10% (dez por cento) de desconto em Registro de Marca e condições especiais em soluções empresariais. Em caso de rescisão imotivada por iniciativa da CONTRATANTE antes do término desse período, será devida à CONTRATADA multa compensatória equivalente a '+(k.multa_fidelidade||MULTA_PADRAO)+(/soma dos honorários/.test(k.multa_fidelidade||'')?', calculada sobre os meses que faltarem para completar a fidelidade':'')+', com vencimento em 10 (dez) dias da comunicação da rescisão, sem prejuízo das mensalidades em aberto e dos honorários das competências já iniciadas. A multa não se aplica à rescisão motivada por descumprimento contratual da CONTRATADA. A rescisão deverá ser comunicada por escrito, pelo portal do cliente ou pelo e-mail contato@nexioic.com.br.\n\n';}
+function clausulaFid(k){var n=+k.fidelidade_meses||0;if(!n)return '';return 'CLÁUSULA 5ª-A — DA FIDELIDADE\nA CONTRATANTE adere ao período mínimo de permanência (fidelidade) de '+n+(EXT[n]?' ('+EXT[n]+')':'')+' meses, contados de '+fd(k.inicio)+', em contrapartida às condições comerciais do Plano Fidelidade NEXIO: mensalidade reduzida em relação ao plano sem fidelidade, 10% (dez por cento) de desconto em Registro de Marca e condições especiais em soluções empresariais. Em caso de rescisão imotivada por iniciativa da CONTRATANTE antes do término desse período, será devida à CONTRATADA multa compensatória equivalente a '+(k.multa_fidelidade||MULTA_PADRAO)+(/soma dos honorários/.test(k.multa_fidelidade||'')?', calculada sobre os meses que faltarem para completar a fidelidade':'')+', com vencimento em 10 (dez) dias da comunicação da rescisão, sem prejuízo das mensalidades em aberto e dos honorários das competências já iniciadas. A multa não se aplica à rescisão motivada por descumprimento contratual da CONTRATADA. A rescisão deverá ser comunicada por escrito, pelo portal do cliente ou pelo e-mail contato@nexioic.com.br.\n\n';}
 var MULTA_PADRAO='50% (cinquenta por cento) da soma das mensalidades que faltarem para completar o período de fidelidade, acrescida da devolução dos descontos concedidos pela fidelidade (diferença entre o valor mensal do plano sem fidelidade e o valor com fidelidade efetivamente pago, multiplicada pelo número de meses já transcorridos)';
 var TABELA={'NEXIO SN START':[389,429,15000],'NEXIO SN PRO':[499,529,30000],'NEXIO SN SCALE':[599,649,50000],'NEXIO SN MAX':[749,799,0],'NEXIO MEI START':[99,99],'NEXIO MEI PRO':[149,149],'NEXIO PF ESSENTIAL':[89,89],'NEXIO PF PREMIUM':[189,189]};
 function txtColab(pl){return /^NEXIO SN/.test(pl||'')?' Será acrescido o valor de R$ 50,00 (cinquenta reais) por colaborador registrado, cobrado junto com os honorários.':pl==='NEXIO MEI PRO'?' Será acrescido o valor de R$ 25,00 (vinte e cinco reais) por colaborador registrado, cobrado junto com os honorários.':'';}
@@ -2986,6 +2986,6 @@ setInterval(function(){if(GC.tok&&Date.now()<GC.exp&&GC.sync&&Date.now()-GC.sync
 render();
 })();
 </script>
-<script src="/assets/mobile.js?v=202612251549"></script>
+<script src="/assets/mobile.js?v=202612260059"></script>
 </body>
 </html>
