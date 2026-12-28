@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Acompanhe o processo da sua empresa | NEXIO Inteligência Contábil</title>
-<meta name="description" content="Acompanhe em tempo real as etapas e o prazo da abertura, alteração ou baixa da sua empresa com a NEXIO Inteligência Contábil.">
+<meta name="description" content="Acompanhe em tempo real as etapas e o prazo da abertura, alteração, baixa ou regularização da sua empresa com a NEXIO Inteligência Contábil.">
 <meta name="theme-color" content="#0B1640">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +79,7 @@ fetch(SB+'/rest/v1/rpc/abertura_status',{method:'POST',headers:{'apikey':KEY,'Co
   var cur=-1;(d.etapas||[]).some(function(s,i){if(s.st!=='ok'&&s.st!=='na'){cur=i;return true;}return false;});
   var h='<section class="card"><div class="res"><div><span>Situação</span><b>'+(d.concluida?'Concluída':'Em andamento')+'</b></div><div><span>'+(d.concluida?'Concluída em':'Previsão de conclusão')+'</span><b>'+fd(d.concluida?d.concluidaEm:d.previsao)+'</b></div><div><span>Progresso</span><b>'+(d.pct||0)+'%</b></div></div>'+
     '<div class="bar" role="progressbar" aria-valuenow="'+(d.pct||0)+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do processo"><i style="width:'+(d.pct||0)+'%"></i></div>'+
-    '<div class="small">'+(d.concluida?(d.proc==='baixa'?'A baixa da empresa foi concluída.':d.proc==='alteracao'?'A alteração foi concluída.':'Sua empresa está pronta.'):'Etapa atual: <b>'+esc(d.atual||'')+'</b>')+(d.resp?' · Responsável NEXIO: '+esc(d.resp):'')+'</div></section>';
+    '<div class="small">'+(d.concluida?(d.proc==='baixa'?'A baixa da empresa foi concluída.':d.proc==='alteracao'?'A alteração foi concluída.':d.proc==='regularizacao'?'A regularização foi concluída.':'Sua empresa está pronta.'):'Etapa atual: <b>'+esc(d.atual||'')+'</b>')+(d.resp?' · Responsável NEXIO: '+esc(d.resp):'')+'</div></section>';
   if(d.recado)h+='<section class="rec"><b>Recado da equipe</b>'+esc(d.recado)+'</section>';
   h+='<section class="card"><h2 style="font-size:20px;margin-bottom:16px">Etapas do processo</h2><ol>'+(d.etapas||[]).map(function(s,i){var c=s.st==='ok'?'ok':s.st==='na'?'na':i===cur?'cur':'';
     var stc=(s.st==='agu'||s.st==='org')?' agu':'';var lab=s.st==='ok'?'Concluída'+(s.concluida?' em '+fd(s.concluida):''):i===cur&&s.st==='pend'?'Próxima etapa':s.stNome;
