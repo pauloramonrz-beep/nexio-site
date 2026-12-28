@@ -5,4 +5,5 @@ Disallow: /portal/
 Disallow: /financeiro/
 Disallow: /contrato/
 Disallow: /equipe/
+Disallow: /acompanhe/
 Sitemap: https://nexioic.com.br/sitemap.xml

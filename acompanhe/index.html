@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Acompanhe a abertura da sua empresa | NEXIO Inteligência Contábil</title>
+<meta name="description" content="Acompanhe em tempo real as etapas e o prazo da abertura da sua empresa com a NEXIO Inteligência Contábil.">
+<meta name="theme-color" content="#0B1640">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F6FB;color:#0E1A45;font:400 15px/1.55 Inter,Arial,sans-serif}
+h1,h2{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0}
+a{color:#0740EF}
+.top{background:linear-gradient(130deg,#0B1640 0%,#12267A 65%,#0740EF 120%);color:#fff;padding:22px 20px 92px}
+.top .in{max-width:760px;margin:0 auto}
+.top img{height:40px;display:block}
+.top .k{margin-top:26px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#AFC0F5}
+.top h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin-top:6px}
+.top p{margin:6px 0 0;color:#C9D3F2}
+main{max-width:760px;margin:-70px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid #E3E9F6;border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(14,26,69,.04),0 10px 30px rgba(14,26,69,.07)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.res div{background:#F4F6FB;border-radius:14px;padding:14px}
+.res span{display:block;font-size:12.5px;color:#4F5D88;font-weight:500}
+.res b{display:block;font:700 20px 'Space Grotesk',Inter,sans-serif;margin-top:2px}
+.bar{height:10px;border-radius:10px;background:#EEF2FB;overflow:hidden;margin:16px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0740EF,#13B5C8,#22C98B);border-radius:10px}
+.small{font-size:13px;color:#4F5D88}
+.rec{border-left:4px solid #13B5C8;background:#EFFBF8;border-radius:12px;padding:14px 16px;white-space:pre-line}
+.rec b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0F766E;margin-bottom:2px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:34px 1fr;gap:14px;position:relative;padding-bottom:20px}
+li:last-child{padding-bottom:0}
+li::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:#E3E9F6}
+li:last-child::before{display:none}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#EEF2FB;color:#4F5D88;position:relative;z-index:1}
+li.ok .dot{background:#00A36C;color:#fff}
+li.cur .dot{background:#0740EF;color:#fff;box-shadow:0 0 0 6px rgba(7,64,239,.14)}
+li.na .dot{background:#F1F3F8;color:#A0A8BF}
+.nm{font-weight:600;padding-top:5px}
+li.na .nm{color:#8D97B5;text-decoration:line-through}
+.st{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#EEF2FB;color:#4F5D88}
+li.ok .st{background:#DDF7EC;color:#0F7A55}
+li.cur .st{background:#E8EEFF;color:#0740EF}
+.st.agu{background:#FFF3D6;color:#8A5A00}
+.nota{margin-top:6px;font-size:13.5px;color:#3A4670;background:#F7F9FD;border-radius:10px;padding:8px 12px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;background:#0740EF;color:#fff;font-weight:600;text-decoration:none}
+.btn:focus-visible{outline:3px solid #13B5C8;outline-offset:3px}
+.msg{text-align:center;padding:40px 22px}
+footer{text-align:center;font-size:12px;color:#4F5D88;padding:0 16px 30px}
+@media(max-width:560px){.res{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="/assets/logo-nexio-branco.png" alt="NEXIO Inteligência Contábil"><div class="k">Acompanhamento da abertura</div><h1 id="emp">Carregando…</h1><p id="sub"></p></div></header>
+<main id="app"><section class="card msg"><p>Carregando o andamento da sua empresa…</p></section></main>
+<footer>NEXIO Inteligência Contábil · <a href="https://nexioic.com.br/">nexioic.com.br</a> · Página de acompanhamento exclusiva. Não compartilhe este link.</footer>
+<script>
+(function(){
+var SB='https://pctwjndleohoidikiwcv.supabase.co',KEY='sb_publishable_U8jK8tPwRuQ4xQGARUHHWg_UWz8Potv',WA='5511930790457';
+var app=document.getElementById('app'),emp=document.getElementById('emp'),sub=document.getElementById('sub');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fd(d){if(!d)return '—';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function erro(t){emp.textContent='Link indisponível';sub.textContent='';app.innerHTML='<section class="card msg"><h2>Não encontramos esta abertura</h2><p class="small">'+t+'</p><a class="btn" href="https://wa.me/'+WA+'">Falar com a NEXIO no WhatsApp</a></section>';}
+var t=new URLSearchParams(location.search).get('t')||'';
+if(!/^[A-Za-z0-9_-]{24,64}$/.test(t)){erro('O link está incompleto. Confira se copiou o endereço inteiro.');return;}
+fetch(SB+'/rest/v1/rpc/abertura_status',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})})
+.then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+  if(!d||!d.empresa){erro('Este link foi desativado ou não existe. Peça um novo link à equipe NEXIO.');return;}
+  document.title=d.empresa+' · Acompanhamento da abertura | NEXIO';
+  emp.textContent=d.empresa;sub.textContent=(d.cidade?d.cidade+' · ':'')+'Início em '+fd(d.inicio);
+  var cur=-1;(d.etapas||[]).some(function(s,i){if(s.st!=='ok'&&s.st!=='na'){cur=i;return true;}return false;});
+  var h='<section class="card"><div class="res"><div><span>Situação</span><b>'+(d.concluida?'Concluída':'Em andamento')+'</b></div><div><span>'+(d.concluida?'Concluída em':'Previsão de conclusão')+'</span><b>'+fd(d.concluida?d.concluidaEm:d.previsao)+'</b></div><div><span>Progresso</span><b>'+(d.pct||0)+'%</b></div></div>'+
+    '<div class="bar" role="progressbar" aria-valuenow="'+(d.pct||0)+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da abertura"><i style="width:'+(d.pct||0)+'%"></i></div>'+
+    '<div class="small">'+(d.concluida?'Sua empresa está pronta.':'Etapa atual: <b>'+esc(d.atual||'')+'</b>')+(d.resp?' · Responsável NEXIO: '+esc(d.resp):'')+'</div></section>';
+  if(d.recado)h+='<section class="rec"><b>Recado da equipe</b>'+esc(d.recado)+'</section>';
+  h+='<section class="card"><h2 style="font-size:20px;margin-bottom:16px">Etapas da abertura</h2><ol>'+(d.etapas||[]).map(function(s,i){var c=s.st==='ok'?'ok':s.st==='na'?'na':i===cur?'cur':'';
+    var stc=(s.st==='agu'||s.st==='org')?' agu':'';var lab=s.st==='ok'?'Concluída'+(s.concluida?' em '+fd(s.concluida):''):i===cur&&s.st==='pend'?'Próxima etapa':s.stNome;
+    return '<li class="'+c+'"><div class="dot" aria-hidden="true">'+(s.st==='ok'?'✓':i+1)+'</div><div><div class="nm">'+esc(s.nome)+'</div><span class="st'+stc+'">'+esc(lab)+'</span>'+(s.nota?'<div class="nota">'+esc(s.nota)+'</div>':'')+'</div></li>';}).join('')+'</ol></section>';
+  h+='<section class="card cta"><div><b>Ficou com alguma dúvida?</b><div class="small">A equipe NEXIO responde pelo WhatsApp.</div></div><a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Quero falar sobre a abertura da '+d.empresa+'.')+'">Falar no WhatsApp</a></section>';
+  h+='<p class="small" style="text-align:center;margin:0">Atualizado em '+(d.atualizado?new Date(d.atualizado).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}):'—')+' (horário de Brasília). A previsão pode mudar conforme os prazos dos órgãos públicos.</p>';
+  app.innerHTML=h;
+}).catch(function(){erro('Não foi possível carregar agora. Tente de novo em alguns minutos.');});
+})();
+</script>
+</body>
+</html>

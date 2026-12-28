@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0B1640">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612260208">
+<link rel="stylesheet" href="/assets/portal.css?v=202612281902">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612260208"></script>
-<script src="/assets/auth.js?v=202612260208"></script>
-<script src="/assets/sync.js?v=202612260208"></script>
-<script src="/assets/explorer.js?v=202612260208"></script>
-<script src="/assets/fin-export.js?v=202612260208"></script>
-<script src="/assets/blog.js?v=202612260208"></script>
-<script src="/assets/analise.js?v=202612260208"></script>
-<script src="/assets/relatorios.js?v=202612260208"></script>
-<script src="/assets/nfse.js?v=202612260208"></script>
+<script src="/assets/store.js?v=202612281902"></script>
+<script src="/assets/auth.js?v=202612281902"></script>
+<script src="/assets/sync.js?v=202612281902"></script>
+<script src="/assets/explorer.js?v=202612281902"></script>
+<script src="/assets/fin-export.js?v=202612281902"></script>
+<script src="/assets/blog.js?v=202612281902"></script>
+<script src="/assets/analise.js?v=202612281902"></script>
+<script src="/assets/relatorios.js?v=202612281902"></script>
+<script src="/assets/nfse.js?v=202612281902"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -2984,8 +2984,120 @@ var _shSEC=shell;shell=function(active,html){var sd0=root.querySelector('.side')
 document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('#agcfg');if(b){ev.preventDefault();agCfgDlg();}});
 setInterval(function(){if(GC.tok&&Date.now()<GC.exp&&GC.sync&&Date.now()-GC.sync>600000&&!document.querySelector('dialog[open]')){GC.sync=Date.now();gcImportar().then(function(r){if((r.novas||r.atualizadas||r.removidas)&&location.hash.indexOf('#/agenda')===0)agenda();},function(){});}},60000);
 render();
+/* ===================== ABERTURA DE EMPRESAS: fluxo, responsável e link de acompanhamento ===================== */
+var AB_ETAPAS=[['docs','Recebimento de documentos e informações',2],['viab','Consulta de viabilidade (nome e endereço)',3],['contrato','Contrato social / ato de constituição',2],['junta','Registro na Junta Comercial e CNPJ',5],['municipal','Inscrição municipal e alvará',7],['estadual','Inscrição estadual (quando houver comércio ou indústria)',5],['simples','Opção pelo Simples Nacional',1],['cert','Certificado digital e acessos',2],['entrega','Empresa pronta: entrega ao cliente',1]];
+var AB_ST=[['pend','A fazer','#8D97B5'],['and','Em andamento','#0740EF'],['agu','Aguardando cliente','#B45309'],['org','Aguardando órgão público','#7B3FE4'],['ok','Concluída','#00A36C'],['na','Não se aplica','#A0A8BF']];
+var AB={f:'ativas',q:'',sel:null};
+var AB_URL='https://nexioic.com.br/acompanhe/?t=';
+function abDb(){db.aberturas=db.aberturas||[];db.abertCfg=db.abertCfg||{};return db.aberturas;}
+function abSt(k){return AB_ST.filter(function(x){return x[0]===k;})[0]||AB_ST[0];}
+function abToken(){var b=new Uint8Array(18);(window.crypto||window.msCrypto).getRandomValues(b);return btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function abDU(d,n){var x=new Date(d+'T12:00:00');while(n>0){x.setDate(x.getDate()+1);var w=x.getDay();if(w!==0&&w!==6)n--;}return x.toISOString().slice(0,10);}
+function abFeitas(a){return a.etapas.filter(function(s){return s.st==='ok'||s.st==='na';}).length;}
+function abPct(a){return Math.round(abFeitas(a)/a.etapas.length*100);}
+function abFim(a){return a.etapas.every(function(s){return s.st==='ok'||s.st==='na';});}
+function abAtual(a){return a.etapas.filter(function(s){return s.st!=='ok'&&s.st!=='na';})[0]||null;}
+function abPrev(a){if(a.prevManual)return a.prevManual;if(abFim(a))return a.concluidaEm||NX.today();var rest=a.etapas.filter(function(s){return s.st!=='ok'&&s.st!=='na';}).reduce(function(t,s){return t+(+s.dias||0);},0);var base=NX.today()>a.inicio?NX.today():a.inicio;return abDU(base,rest);}
+function abStaff(){return (db.staff||[]).filter(function(s){return !s.inativo;});}
+function abRespPadrao(){var c=db.abertCfg||{};if(c.resp&&staffBy(c.resp))return c.resp;var soc=abStaff().filter(function(s){return setoresDe(s).indexOf('Societário')>-1;})[0];return soc?soc.id:S.user.id;}
+function abHist(a,txt){a.hist=a.hist||[];a.hist.push({em:new Date().toISOString(),por:S.user.nome,txt:txt});}
+function abTarefa(a){return db.tasks.filter(function(t){return t.abertura===a.id;})[0];}
+function abGarantirTarefa(a){var t=abTarefa(a);if(t){if(t.resp!==a.resp){t.resp=a.resp;t.owner=a.resp;tlog(t,'Responsável da abertura alterado');}return t;}
+  t={id:NX.uid(),tipo:'pessoal',eventual:true,abertura:a.id,owner:a.resp,resp:a.resp,titulo:'Abertura de empresa: '+a.empresa+' — iniciar tratativas',setor:'Societário',data:NX.today(),status:'nao',prio:'alta',estMin:60,criado:NX.today(),log:[],
+    notas:'Nova abertura de empresa atribuída a você.\nCliente: '+(a.contato||'—')+(a.tel?' · '+a.tel:'')+'\nAbra Operacional → Abertura de empresas e siga as etapas:\n'+a.etapas.map(function(s,i){return (i+1)+'. '+s.nome;}).join('\n')};
+  tlog(t,'Criada automaticamente pela abertura de empresa');db.tasks.push(t);return t;}
+function abSnap(a){var at=abAtual(a);return {empresa:a.empresa,cidade:a.cidade||'',tipo:a.tipo||'',inicio:a.inicio,previsao:abPrev(a),concluida:abFim(a),concluidaEm:a.concluidaEm||null,pct:abPct(a),atual:at?at.nome:null,recado:a.recado||'',resp:((staffBy(a.resp)||{}).nome||'').split(' ')[0],
+  etapas:a.etapas.map(function(s){return {nome:s.nome,st:s.st,stNome:abSt(s.st)[1],concluida:s.em||null,nota:s.nota||''};}),atualizado:new Date().toISOString()};}
+function abPub(a,remover){if(!real()||!a.token)return;var q=NXA.sb.from('aberturas_publicas');
+  (remover?q.delete().eq('token',a.token):q.upsert({token:a.token,dados:abSnap(a),atualizado_em:new Date().toISOString(),criado_por:S.user.id})).then(function(r){if(r.error){a.pubErro=1;console.warn('aberturas_publicas',r.error.message);}else delete a.pubErro;});}
+function abSalvar(a,txt){if(txt)abHist(a,txt);a.atualizado=new Date().toISOString();if(abFim(a)&&!a.concluidaEm){a.concluidaEm=NX.today();var t=abTarefa(a);if(t&&t.status!=='ok')setStatus(t,'ok','abertura concluída');}
+  else if(!abFim(a)&&a.concluidaEm){delete a.concluidaEm;}
+  var t2=abTarefa(a);if(t2&&t2.status==='nao'&&a.etapas.some(function(s){return s.st!=='pend';}))setStatus(t2,'and','tratativas iniciadas');
+  persist();if(a.linkAtivo)abPub(a);}
+function abNova(o){var A=abDb(),ini=o.inicio||NX.today();
+  var a={id:NX.uid(),empresa:o.empresa||'Nova empresa',contato:o.contato||'',tel:o.tel||'',email:o.email||'',cidade:o.cidade||'',tipo:o.tipo||'',leadId:o.leadId||null,resp:o.resp||abRespPadrao(),inicio:ini,criado:new Date().toISOString(),criadoPor:S.user.nome,token:abToken(),linkAtivo:true,recado:'',hist:[],
+    etapas:AB_ETAPAS.map(function(x){return {k:x[0],nome:x[1],dias:x[2],st:'pend'};})};
+  A.push(a);abHist(a,'Abertura criada'+(o.leadId?' a partir do lead':'')+' · responsável: '+((staffBy(a.resp)||{}).nome||''));abGarantirTarefa(a);
+  logEq('Criou abertura de empresa',a.empresa+' · resp. '+((staffBy(a.resp)||{}).nome||''),null);persist();abPub(a);return a;}
+/* automático: lead foi para "Em andamento (abertura)" */
+function abDoLead(l){if(!l||abDb().some(function(a){return a.leadId===l.id&&!a.excluida;}))return null;
+  var a=abNova({empresa:l.empresa||l.nome,contato:l.nome,tel:l.tel,email:l.email,cidade:l.cidade,leadId:l.id});
+  crmAtiv(l,'Abertura','Abertura de empresa iniciada · responsável: '+((staffBy(a.resp)||{}).nome||''));persist();
+  NX.toast('Abertura criada e enviada para '+((staffBy(a.resp)||{}).nome||'o responsável')+'.');return a;}
+if(typeof crmMover==='function'){var _crmMvAB=crmMover;crmMover=function(l,et,after,aceito){var antes=l.etapa;_crmMvAB(l,et,after,aceito);if(et==='andam'&&l.etapa==='andam'&&antes!=='andam'){try{abDoLead(l);}catch(x){console.warn(x);}}};}
+
+function abCard(a){var at=abAtual(a),p=abPct(a),prev=abPrev(a),atras=!abFim(a)&&prev<NX.today(),r=staffBy(a.resp)||{};
+  return '<button class="abc" data-abo="'+a.id+'"><div class="row between" style="align-items:flex-start;gap:8px"><b>'+e(a.empresa)+'</b><span class="tag '+(abFim(a)?'ok':atras?'bad':'info')+'">'+(abFim(a)?'Concluída':atras?'Prazo vencido':p+'%')+'</span></div>'+
+    '<small>'+e(at?at.nome:'Todas as etapas concluídas')+'</small><div class="abbar"><i style="width:'+p+'%"></i></div>'+
+    '<small>Responsável: '+e(r.nome||'—')+' · Previsão: '+NX.fdate(prev)+'</small></button>';}
+function abCss(){if(document.getElementById('abcss'))return;var s=document.createElement('style');s.id='abcss';s.textContent=
+  '.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.abc{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit;box-shadow:var(--sh)}.abc:hover{border-color:var(--blue)}.abc small{color:var(--muted)}'+
+  '.abbar{height:7px;border-radius:7px;background:#EEF2FB;overflow:hidden;margin:4px 0}.abbar i{display:block;height:100%;background:linear-gradient(90deg,#0740EF,#13B5C8)}'+
+  '.abstep{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0;border-top:1px solid #EEF2FB}.abstep:first-child{border-top:0}.abn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}'+
+  '.abstep .abf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.abstep .abf select,.abstep .abf input{min-height:38px}.ablink{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F4F6FB;border-radius:12px;padding:12px}.ablink code{flex:1;min-width:200px;word-break:break-all;font-size:12.5px}';document.head.appendChild(s);}
+
+EX.aberturas=function(){abCss();var A=abDb().filter(function(a){return !a.excluida;});if(AB.sel){var s=A.filter(function(a){return a.id===AB.sel;})[0];if(s)return abDetalhe(s);AB.sel=null;}
+  var hj=NX.today(),ativas=A.filter(function(a){return !abFim(a);}),minhas=ativas.filter(function(a){return a.resp===S.user.id;}),atras=ativas.filter(function(a){return abPrev(a)<hj;}),conc=A.filter(function(a){return abFim(a)&&String(a.concluidaEm||'').slice(0,7)===NX.ym();});
+  var L=A.filter(function(a){if(AB.f==='ativas'&&abFim(a))return false;if(AB.f==='minhas'&&(a.resp!==S.user.id||abFim(a)))return false;if(AB.f==='atrasadas'&&(abFim(a)||abPrev(a)>=hj))return false;if(AB.f==='concluidas'&&!abFim(a))return false;return !AB.q||(a.empresa+' '+a.contato).toLowerCase().indexOf(AB.q.toLowerCase())>-1;}).sort(function(x,y){return abPrev(x)<abPrev(y)?-1:1;});
+  var opts=abStaff().map(function(s){return '<option value="'+s.id+'"'+(s.id===abRespPadrao()?' selected':'')+'>'+e(s.nome)+'</option>';}).join('');
+  shell('aberturas',head('Abertura de empresas','Quando um lead vai para "Em andamento (abertura)" no comercial, a abertura é criada aqui e enviada ao responsável. Cada abertura tem um link para o cliente acompanhar.','<button class="btn b-line" id="abpdf">PDF</button><button class="btn b-line" id="abxls">Excel</button><button class="btn b-blue" id="abnew">+ Nova abertura</button>')+
+    '<div class="fkg">'+cmKpi('Em andamento',String(ativas.length),'var(--blue2)','aberturas ativas')+cmKpi('Comigo',String(minhas.length),'#0740EF','sob sua responsabilidade')+cmKpi('Prazo vencido',String(atras.length),atras.length?'var(--bad)':'inherit','previsão já passou')+cmKpi('Concluídas no mês',String(conc.length),'var(--ok)',NX.fcomp(NX.ym()))+'</div>'+
+    '<section class="card"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">'+[['ativas','Em andamento'],['minhas','Só as minhas'],['atrasadas','Prazo vencido'],['concluidas','Concluídas'],['todas','Todas']].map(function(x){return '<button class="btn '+(AB.f===x[0]?'b-blue':'b-line')+'" data-abf="'+x[0]+'" style="min-height:38px">'+x[1]+'</button>';}).join('')+
+    '<input id="abq" value="'+e(AB.q)+'" placeholder="Buscar empresa ou cliente" style="flex:1;min-width:200px"></div>'+
+    (L.length?'<div class="abg">'+L.map(abCard).join('')+'</div>':'<p class="empty">Nenhuma abertura '+(AB.f==='todas'?'cadastrada':'neste filtro')+'. Mova um lead para "Em andamento (abertura)" ou clique em Nova abertura.</p>')+'</section>'+
+    '<section class="card"><h2>Responsável padrão pelas aberturas</h2><p class="help" style="margin-top:-6px">Quem recebe automaticamente as novas aberturas vindas do comercial. Sem escolha, vai para quem é do setor Societário.</p><div class="row" style="gap:8px;flex-wrap:wrap"><select id="abrp" style="min-width:240px">'+opts+'</select><button class="btn b-line" id="abrps">Salvar</button></div></section>');
+  var g=function(id){return document.getElementById(id);};
+  root.querySelectorAll('[data-abf]').forEach(function(b){b.onclick=function(){AB.f=b.getAttribute('data-abf');EX.aberturas();};});
+  g('abq').oninput=function(ev){AB.q=ev.target.value;clearTimeout(AB._t);AB._t=setTimeout(function(){EX.aberturas();var i=g('abq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},300);};
+  root.querySelectorAll('[data-abo]').forEach(function(b){b.onclick=function(){AB.sel=b.getAttribute('data-abo');EX.aberturas();window.scrollTo(0,0);};});
+  g('abrps').onclick=function(){db.abertCfg.resp=g('abrp').value;logEq('Definiu responsável padrão das aberturas',(staffBy(db.abertCfg.resp)||{}).nome||'',null);persist();NX.toast('Responsável padrão salvo.');};
+  g('abnew').onclick=function(){openDlg('<h2>Nova abertura de empresa</h2><div class="grid"><label style="grid-column:1/-1">Nome da empresa (ou nome provisório)<input name="empresa" required></label><label>Cliente / contato<input name="contato"></label><label>Telefone<input name="tel"></label><label>E-mail<input name="email" type="email"></label><label>Cidade / UF<input name="cidade"></label><label>Tipo<select name="tipo"><option value="">—</option><option>Sociedade Limitada (LTDA)</option><option>Sociedade Limitada Unipessoal (SLU)</option><option>Empresário Individual (EI)</option><option>Sociedade Simples</option><option>Outro</option></select></label><label>Início<input name="inicio" type="date" value="'+NX.today()+'"></label><label>Responsável<select name="resp">'+opts+'</select></label></div>',
+    function(fd){var a=abNova({empresa:String(fd.get('empresa')).trim(),contato:fd.get('contato'),tel:fd.get('tel'),email:fd.get('email'),cidade:fd.get('cidade'),tipo:fd.get('tipo'),inicio:fd.get('inicio'),resp:fd.get('resp')});AB.sel=a.id;NX.toast('Abertura criada e enviada para '+((staffBy(a.resp)||{}).nome||'')+'.');setTimeout(EX.aberturas,0);return true;});};
+  var lin=function(a){var r=staffBy(a.resp)||{},at=abAtual(a);return [a.empresa,a.contato||'',r.nome||'',NX.fdate(a.inicio),at?at.nome:'Concluída',abPct(a)+'%',NX.fdate(abPrev(a)),abFim(a)?'Concluída':abPrev(a)<hj?'Prazo vencido':'Em andamento'];};
+  g('abpdf').onclick=function(){NXR.pdf({titulo:'Abertura de empresas',sub:'NEXIO Inteligência Contábil · '+L.length+' abertura(s) no filtro',cols:[{t:'Empresa'},{t:'Cliente'},{t:'Responsável'},{t:'Início'},{t:'Etapa atual'},{t:'Progresso'},{t:'Previsão'},{t:'Situação'}],rows:L.map(lin),resumo:[['Em andamento',String(ativas.length)],['Prazo vencido',String(atras.length)],['Concluídas no mês',String(conc.length)]],por:S.user.nome});};
+  g('abxls').onclick=function(){NXR.xlsx('Aberturas_de_empresas',['Empresa','Cliente','Responsável','Início','Etapa atual','Progresso','Previsão','Situação'],A.map(lin),'Aberturas');};};
+
+function abDetalhe(a){var r=staffBy(a.resp)||{},p=abPct(a),prev=abPrev(a),fim=abFim(a),link=AB_URL+a.token,lead=a.leadId&&crmDb().leads.filter(function(l){return l.id===a.leadId;})[0];
+  var opts=abStaff().map(function(s){return '<option value="'+s.id+'"'+(s.id===a.resp?' selected':'')+'>'+e(s.nome)+'</option>';}).join('');
+  shell('aberturas',head(e(a.empresa),'Abertura de empresa'+(a.contato?' · '+e(a.contato):'')+(a.tel?' · '+e(a.tel):''),'<button class="btn b-line" id="abvolta">← Voltar</button><button class="btn b-line" id="abpdf1">PDF do andamento</button><button class="btn b-line" id="abedit">Editar dados</button>')+
+    '<div class="fkg">'+cmKpi('Progresso',p+'%',fim?'var(--ok)':'var(--blue2)',abFeitas(a)+' de '+a.etapas.length+' etapas')+cmKpi('Previsão de conclusão',NX.fdate(prev),!fim&&prev<NX.today()?'var(--bad)':'inherit',a.prevManual?'definida manualmente':'calculada pelas etapas restantes')+cmKpi('Responsável',e(r.nome||'—'),'#0740EF','desde '+NX.fdate(a.inicio))+cmKpi('Situação',fim?'Concluída':'Em andamento',fim?'var(--ok)':'#B45309',fim?'em '+NX.fdate(a.concluidaEm):(abAtual(a)||{}).nome||'')+'</div>'+
+    '<section class="card"><h2>Link para o cliente acompanhar</h2><p class="help" style="margin-top:-6px">O cliente vê só o nome da empresa, as etapas, a previsão e os recados que você marcar como visíveis. Não precisa de senha.</p>'+
+    (a.linkAtivo?'<div class="ablink"><code>'+e(link)+'</code><button class="btn b-blue" id="abcp">Copiar link</button><a class="btn b-line" id="abwa" target="_blank" rel="noopener" href="https://wa.me/'+String(a.tel||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1')+'?text='+encodeURIComponent('Olá'+(a.contato?', '+a.contato.split(' ')[0]:'')+'! Aqui você acompanha a abertura da '+a.empresa+' em tempo real: '+link)+'">Enviar no WhatsApp</a><a class="btn b-line" href="'+e(link)+'" target="_blank" rel="noopener">Ver como o cliente</a><button class="btn b-text" id="abdes">Desativar link</button></div>'+(a.pubErro?'<p class="help" style="color:var(--bad)">O link ainda não foi atualizado no servidor. Confira se o SQL 016 foi executado no Supabase.</p>':'')+(!real()?'<p class="help">No modo de demonstração o link não funciona; no sistema real ele já fica ativo.</p>':'')
+      :'<p class="help">Link desativado. O cliente não consegue mais ver o andamento.</p><button class="btn b-blue" id="abat">Gerar novo link</button>')+
+    '<label style="margin-top:12px">Recado para o cliente (aparece no topo do link)<textarea id="abrec" placeholder="Ex.: Recebemos seus documentos. Agora estamos aguardando a aprovação do nome na Junta.">'+e(a.recado||'')+'</textarea></label><button class="btn b-line" id="abrecs" style="margin-top:6px">Salvar recado</button></section>'+
+    '<section class="card"><div class="row between" style="align-items:center;margin-bottom:4px"><h2 style="margin:0">Etapas</h2><span class="help">Prazos em dias úteis</span></div>'+
+    a.etapas.map(function(s,i){var st=abSt(s.st);return '<div class="abstep"><div class="abn" style="background:'+st[2]+'">'+(s.st==='ok'?'✓':i+1)+'</div><div><div class="row between" style="gap:8px;flex-wrap:wrap"><b>'+e(s.nome)+'</b><span class="tag" style="background:'+st[2]+'1A;color:'+st[2]+'">'+st[1]+(s.em&&s.st==='ok'?' em '+NX.fdate(s.em):'')+'</span></div>'+
+      '<div class="abf"><select data-abs="'+i+'" aria-label="Situação da etapa">'+AB_ST.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===s.st?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select><label style="flex-direction:row;align-items:center;gap:6px;margin:0;font-weight:500">Prazo<input data-abd="'+i+'" type="number" min="0" max="90" value="'+(+s.dias||0)+'" style="width:72px"> dias</label>'+
+      '<input data-abn="'+i+'" value="'+e(s.nota||'')+'" placeholder="Recado ao cliente nesta etapa (opcional)" style="flex:1;min-width:220px"></div></div></div>';}).join('')+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><label style="flex-direction:row;align-items:center;gap:8px;margin:0">Previsão manual<input type="date" id="abpm" value="'+(a.prevManual||'')+'"></label><button class="btn b-text" id="abpmx">Usar previsão automática</button></div></section>'+
+    '<section class="card"><h2>Responsável</h2><div class="row" style="gap:8px;flex-wrap:wrap"><select id="abresp" style="min-width:240px">'+opts+'</select><button class="btn b-line" id="abresps">Transferir</button></div><p class="help">Quem recebe a tarefa na agenda. Ao transferir, a tarefa vai junto.</p></section>'+
+    (fim&&lead&&lead.etapa==='andam'?'<section class="card" style="border:2px solid var(--ok)"><h2>Abertura concluída</h2><p>O lead ainda está em "Em andamento". Marque como ganho para cadastrar o cliente e iniciar o onboarding.</p><button class="btn b-blue" id="abganho">Marcar lead como ganho</button></section>':'')+
+    '<section class="card"><h2>Histórico</h2>'+((a.hist||[]).slice().reverse().map(function(h){return '<div class="list-item"><div><b>'+e(h.txt)+'</b><small>'+e(h.por)+'</small></div><span class="tag info">'+new Date(h.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</span></div>';}).join('')||'<p class="empty">Sem registros.</p>')+'</section>'+
+    '<div class="row" style="margin-top:8px"><button class="btn b-danger" id="abdel">Excluir abertura</button></div>');
+  var g=function(id){return document.getElementById(id);},re=function(){abDetalhe(a);};
+  g('abvolta').onclick=function(){AB.sel=null;EX.aberturas();};
+  root.querySelectorAll('[data-abs]').forEach(function(sel){sel.onchange=function(){var s=a.etapas[+sel.getAttribute('data-abs')],de=abSt(s.st)[1];s.st=sel.value;if(s.st==='ok')s.em=NX.today();else delete s.em;abSalvar(a,s.nome+': '+de+' → '+abSt(s.st)[1]);logEq('Atualizou abertura',a.empresa+' · '+s.nome+' → '+abSt(s.st)[1],null);re();};});
+  root.querySelectorAll('[data-abd]').forEach(function(i){i.onchange=function(){var s=a.etapas[+i.getAttribute('data-abd')];s.dias=Math.max(0,Math.min(90,parseInt(i.value,10)||0));abSalvar(a,'Prazo de "'+s.nome+'": '+s.dias+' dias úteis');re();};});
+  root.querySelectorAll('[data-abn]').forEach(function(i){i.onchange=function(){var s=a.etapas[+i.getAttribute('data-abn')];if((s.nota||'')===i.value.trim())return;s.nota=i.value.trim();abSalvar(a,'Recado da etapa "'+s.nome+'" atualizado');setTimeout(re,0);};});
+  g('abpm').onchange=function(){a.prevManual=g('abpm').value||null;abSalvar(a,a.prevManual?'Previsão definida para '+NX.fdate(a.prevManual):'Previsão automática');re();};
+  g('abpmx').onclick=function(){a.prevManual=null;abSalvar(a,'Previsão automática');re();};
+  g('abrecs').onclick=function(){a.recado=g('abrec').value.trim();abSalvar(a,'Recado ao cliente atualizado');NX.toast('Recado salvo.'+(a.linkAtivo?' O cliente já vê no link.':''));};
+  g('abresps').onclick=function(){var n=g('abresp').value;if(n===a.resp)return;a.resp=n;abGarantirTarefa(a);abSalvar(a,'Transferida para '+((staffBy(n)||{}).nome||''));logEq('Transferiu abertura',a.empresa+' → '+((staffBy(n)||{}).nome||''),null);NX.toast('Abertura transferida.');re();};
+  if(g('abcp'))g('abcp').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){NX.toast('Link copiado.');},function(){prompt('Copie o link:',link);});};
+  if(g('abdes'))g('abdes').onclick=function(){if(!confirm('Desativar o link? O cliente deixa de ver o andamento.'))return;abPub(a,true);a.linkAtivo=false;abSalvar(a,'Link do cliente desativado');re();};
+  if(g('abat'))g('abat').onclick=function(){a.token=abToken();a.linkAtivo=true;abSalvar(a,'Novo link do cliente gerado');re();};
+  g('abedit').onclick=function(){openDlg('<h2>Dados da abertura</h2><div class="grid"><label style="grid-column:1/-1">Nome da empresa<input name="empresa" required value="'+e(a.empresa)+'"></label><label>Cliente / contato<input name="contato" value="'+e(a.contato||'')+'"></label><label>Telefone<input name="tel" value="'+e(a.tel||'')+'"></label><label>E-mail<input name="email" type="email" value="'+e(a.email||'')+'"></label><label>Cidade / UF<input name="cidade" value="'+e(a.cidade||'')+'"></label><label>Tipo<input name="tipo" value="'+e(a.tipo||'')+'"></label><label>Início<input name="inicio" type="date" value="'+a.inicio+'"></label></div>',
+    function(fd){['empresa','contato','tel','email','cidade','tipo','inicio'].forEach(function(k){a[k]=String(fd.get(k)||'').trim()||(k==='inicio'?a.inicio:'');});abSalvar(a,'Dados da abertura editados');setTimeout(re,0);return true;});};
+  g('abpdf1').onclick=function(){NXR.pdf({titulo:'Andamento da abertura — '+a.empresa,sub:'NEXIO Inteligência Contábil · responsável: '+(r.nome||'—')+' · previsão: '+NX.fdate(prev),cols:[{t:'Etapa'},{t:'Situação'},{t:'Concluída em'},{t:'Prazo (dias úteis)'},{t:'Recado'}],rows:a.etapas.map(function(s,i){return [(i+1)+'. '+s.nome,abSt(s.st)[1],s.em?NX.fdate(s.em):'',String(s.dias||0),s.nota||''];}),resumo:[['Progresso',p+'%'],['Início',NX.fdate(a.inicio)],['Previsão',NX.fdate(prev)]],por:S.user.nome});};
+  if(g('abganho'))g('abganho').onclick=function(){AB.sel=null;crmMover(lead,'ganho',EX.aberturas,true);};
+  g('abdel').onclick=function(){if(!confirm('Excluir a abertura de '+a.empresa+'? O link do cliente também deixa de funcionar.'))return;abPub(a,true);a.excluida=true;a.linkAtivo=false;var t=abTarefa(a);if(t&&t.status!=='ok')setStatus(t,'ok','abertura excluída');logEq('Excluiu abertura',a.empresa,null);persist();AB.sel=null;EX.aberturas();};}
+NAVOK.aberturas=1;NAV_NOVOS.push(['aberturas','Abertura de empresas',null]);
+(function(){var op=NAV_SEC.filter(function(s){return s[0]==='Operacional';})[0];if(op&&op[1].indexOf('aberturas')<0)op[1].splice(op[1].indexOf('onboarding')+1,0,'aberturas');})();
+/* contador no menu: aberturas ativas sob minha responsabilidade */
+var _shAB=shell;shell=function(active,html){_shAB(active,html);try{var n=abDb().filter(function(a){return !a.excluida&&!abFim(a)&&a.resp===S.user.id;}).length,ln=root.querySelector('.side a.nav[href="#/aberturas"]');if(ln&&n&&!ln.querySelector('.cnt')){var c=document.createElement('span');c.className='cnt';c.textContent=n;ln.appendChild(c);ln.style.display='flex';ln.style.justifyContent='space-between';}}catch(x){}};
+
 })();
 </script>
-<script src="/assets/mobile.js?v=202612260208"></script>
+<script src="/assets/mobile.js?v=202612281902"></script>
 </body>
 </html>
