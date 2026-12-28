@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0B1640">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612281918">
+<link rel="stylesheet" href="/assets/portal.css?v=202612281921">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612281918"></script>
-<script src="/assets/auth.js?v=202612281918"></script>
-<script src="/assets/sync.js?v=202612281918"></script>
-<script src="/assets/explorer.js?v=202612281918"></script>
-<script src="/assets/fin-export.js?v=202612281918"></script>
-<script src="/assets/blog.js?v=202612281918"></script>
-<script src="/assets/analise.js?v=202612281918"></script>
-<script src="/assets/relatorios.js?v=202612281918"></script>
-<script src="/assets/nfse.js?v=202612281918"></script>
+<script src="/assets/store.js?v=202612281921"></script>
+<script src="/assets/auth.js?v=202612281921"></script>
+<script src="/assets/sync.js?v=202612281921"></script>
+<script src="/assets/explorer.js?v=202612281921"></script>
+<script src="/assets/fin-export.js?v=202612281921"></script>
+<script src="/assets/blog.js?v=202612281921"></script>
+<script src="/assets/analise.js?v=202612281921"></script>
+<script src="/assets/relatorios.js?v=202612281921"></script>
+<script src="/assets/nfse.js?v=202612281921"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -3099,7 +3099,7 @@ function abDetalhe(a){var r=staffBy(a.resp)||{},p=abPct(a),prev=abPrev(a),fim=ab
   shell('aberturas',head(e(a.empresa),abTp(a).titulo+(a.cnpj?' · CNPJ '+e(a.cnpj):'')+(a.contato?' · '+e(a.contato):'')+(a.tel?' · '+e(a.tel):''),'<button class="btn b-line" id="abvolta">← Voltar</button><button class="btn b-line" id="abpdf1">PDF do andamento</button><button class="btn b-line" id="abedit">Editar dados</button>')+
     '<div class="fkg">'+cmKpi('Progresso',p+'%',fim?'var(--ok)':'var(--blue2)',abFeitas(a)+' de '+a.etapas.length+' etapas')+cmKpi('Previsão de conclusão',NX.fdate(prev),!fim&&prev<NX.today()?'var(--bad)':'inherit',a.prevManual?'definida manualmente':'calculada pelas etapas restantes')+cmKpi('Responsável',e(r.nome||'—'),'#0740EF','desde '+NX.fdate(a.inicio))+cmKpi('Situação',fim?'Concluída':'Em andamento',fim?'var(--ok)':'#B45309',fim?'em '+NX.fdate(a.concluidaEm):(abAtual(a)||{}).nome||'')+'</div>'+
     '<section class="card"><h2>Link para o cliente acompanhar</h2><p class="help" style="margin-top:-6px">O cliente vê só o nome da empresa, as etapas, a previsão e os recados que você marcar como visíveis. Não precisa de senha.</p>'+
-    (a.linkAtivo?'<div class="ablink"><code>'+e(link)+'</code><button class="btn b-blue" id="abcp">Copiar link</button><a class="btn b-line" id="abwa" target="_blank" rel="noopener" href="https://wa.me/'+String(a.tel||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1')+'?text='+encodeURIComponent('Olá'+(a.contato?', '+a.contato.split(' ')[0]:'')+'! Aqui você acompanha '+({abertura:'a abertura',alteracao:'a alteração contratual',baixa:'a baixa',regularizacao:'a regularização'})[a.proc||'abertura']+' da '+a.empresa+' em tempo real: '+link)+'">Enviar no WhatsApp</a><a class="btn b-line" href="'+e(link)+'" target="_blank" rel="noopener">Ver como o cliente</a><button class="btn b-text" id="abdes">Desativar link</button></div>'+(a.pubErro?'<p class="help" style="color:var(--bad)">O link ainda não foi atualizado no servidor. Confira se o SQL 016 foi executado no Supabase.</p>':'')+(!real()?'<p class="help">No modo de demonstração o link não funciona; no sistema real ele já fica ativo.</p>':'')
+    (a.linkAtivo?'<p class="help" style="margin:-4px 0 8px">Código do acompanhamento: <b>'+a.token.slice(-6).toUpperCase()+'</b> (vem na mensagem quando o cliente chama pelo link)</p><div class="ablink"><code>'+e(link)+'</code><button class="btn b-blue" id="abcp">Copiar link</button><a class="btn b-line" id="abwa" target="_blank" rel="noopener" href="https://wa.me/'+String(a.tel||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1')+'?text='+encodeURIComponent('Olá'+(a.contato?', '+a.contato.split(' ')[0]:'')+'! Aqui você acompanha '+({abertura:'a abertura',alteracao:'a alteração contratual',baixa:'a baixa',regularizacao:'a regularização'})[a.proc||'abertura']+' da '+a.empresa+' em tempo real: '+link)+'">Enviar no WhatsApp</a><a class="btn b-line" href="'+e(link)+'" target="_blank" rel="noopener">Ver como o cliente</a><button class="btn b-text" id="abdes">Desativar link</button></div>'+(a.pubErro?'<p class="help" style="color:var(--bad)">O link ainda não foi atualizado no servidor. Confira se o SQL 016 foi executado no Supabase.</p>':'')+(!real()?'<p class="help">No modo de demonstração o link não funciona; no sistema real ele já fica ativo.</p>':'')
       :'<p class="help">Link desativado. O cliente não consegue mais ver o andamento.</p><button class="btn b-blue" id="abat">Gerar novo link</button>')+
     '<label style="margin-top:12px">Recado para o cliente (aparece no topo do link)<textarea id="abrec" placeholder="Ex.: Recebemos seus documentos. Agora estamos aguardando a aprovação do nome na Junta.">'+e(a.recado||'')+'</textarea></label><button class="btn b-line" id="abrecs" style="margin-top:6px">Salvar recado</button></section>'+
     '<section class="card"><div class="row between" style="align-items:center;margin-bottom:4px"><h2 style="margin:0">Etapas</h2><span class="help">Prazos em dias úteis</span></div>'+
@@ -3137,6 +3137,6 @@ var _shAB=shell;shell=function(active,html){_shAB(active,html);try{var n=abDb().
 
 })();
 </script>
-<script src="/assets/mobile.js?v=202612281918"></script>
+<script src="/assets/mobile.js?v=202612281921"></script>
 </body>
 </html>

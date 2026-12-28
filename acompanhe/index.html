@@ -68,7 +68,7 @@ var SB='https://pctwjndleohoidikiwcv.supabase.co',KEY='sb_publishable_U8jK8tPwRu
 var app=document.getElementById('app'),emp=document.getElementById('emp'),sub=document.getElementById('sub');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fd(d){if(!d)return '—';var p=String(d).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0];}
-function erro(t){emp.textContent='Link indisponível';sub.textContent='';app.innerHTML='<section class="card msg"><h2>Não encontramos esta abertura</h2><p class="small">'+t+'</p><a class="btn" href="https://wa.me/'+WA+'">Falar com a NEXIO no WhatsApp</a></section>';}
+function erro(t){emp.textContent='Link indisponível';sub.textContent='';app.innerHTML='<section class="card msg"><h2>Não encontramos esta abertura</h2><p class="small">'+t+'</p><a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Tentei abrir o link de acompanhamento do meu processo societário e não consegui. Pode me ajudar?')+'">Falar com a NEXIO no WhatsApp</a></section>';}
 var t=new URLSearchParams(location.search).get('t')||'';
 if(!/^[A-Za-z0-9_-]{24,64}$/.test(t)){erro('O link está incompleto. Confira se copiou o endereço inteiro.');return;}
 fetch(SB+'/rest/v1/rpc/abertura_status',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})})
@@ -84,7 +84,7 @@ fetch(SB+'/rest/v1/rpc/abertura_status',{method:'POST',headers:{'apikey':KEY,'Co
   h+='<section class="card"><h2 style="font-size:20px;margin-bottom:16px">Etapas do processo</h2><ol>'+(d.etapas||[]).map(function(s,i){var c=s.st==='ok'?'ok':s.st==='na'?'na':i===cur?'cur':'';
     var stc=(s.st==='agu'||s.st==='org')?' agu':'';var lab=s.st==='ok'?'Concluída'+(s.concluida?' em '+fd(s.concluida):''):i===cur&&s.st==='pend'?'Próxima etapa':s.stNome;
     return '<li class="'+c+'"><div class="dot" aria-hidden="true">'+(s.st==='ok'?'✓':i+1)+'</div><div><div class="nm">'+esc(s.nome)+'</div><span class="st'+stc+'">'+esc(lab)+'</span>'+(s.nota?'<div class="nota">'+esc(s.nota)+'</div>':'')+'</div></li>';}).join('')+'</ol></section>';
-  h+='<section class="card cta"><div><b>Ficou com alguma dúvida?</b><div class="small">A equipe NEXIO responde pelo WhatsApp.</div></div><a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Quero falar sobre o processo da '+d.empresa+' ('+pn.toLowerCase()+').')+'">Falar no WhatsApp</a></section>';
+  h+='<section class="card cta"><div><b>Ficou com alguma dúvida?</b><div class="small">A equipe NEXIO responde pelo WhatsApp.</div></div><a class="btn" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Quero falar sobre um processo societário.\n\nProcesso: '+pn+'\nEmpresa: '+d.empresa+'\nEtapa atual: '+(d.concluida?'concluído':(d.atual||'—'))+'\nCódigo do acompanhamento: '+t.slice(-6).toUpperCase()+'\n\nMinha dúvida: ')+'">Falar no WhatsApp</a></section>';
   h+='<p class="small" style="text-align:center;margin:0">Atualizado em '+(d.atualizado?new Date(d.atualizado).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}):'—')+' (horário de Brasília). A previsão pode mudar conforme os prazos dos órgãos públicos.</p>';
   app.innerHTML=h;
 }).catch(function(){erro('Não foi possível carregar agora. Tente de novo em alguns minutos.');});
