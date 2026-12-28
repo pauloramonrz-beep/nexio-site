@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0B1640">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612281916">
+<link rel="stylesheet" href="/assets/portal.css?v=202612281918">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612281916"></script>
-<script src="/assets/auth.js?v=202612281916"></script>
-<script src="/assets/sync.js?v=202612281916"></script>
-<script src="/assets/explorer.js?v=202612281916"></script>
-<script src="/assets/fin-export.js?v=202612281916"></script>
-<script src="/assets/blog.js?v=202612281916"></script>
-<script src="/assets/analise.js?v=202612281916"></script>
-<script src="/assets/relatorios.js?v=202612281916"></script>
-<script src="/assets/nfse.js?v=202612281916"></script>
+<script src="/assets/store.js?v=202612281918"></script>
+<script src="/assets/auth.js?v=202612281918"></script>
+<script src="/assets/sync.js?v=202612281918"></script>
+<script src="/assets/explorer.js?v=202612281918"></script>
+<script src="/assets/fin-export.js?v=202612281918"></script>
+<script src="/assets/blog.js?v=202612281918"></script>
+<script src="/assets/analise.js?v=202612281918"></script>
+<script src="/assets/relatorios.js?v=202612281918"></script>
+<script src="/assets/nfse.js?v=202612281918"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -3070,7 +3070,7 @@ function abCss(){if(document.getElementById('abcss'))return;var s=document.creat
   '.abstep{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0;border-top:1px solid #EEF2FB}.abstep:first-child{border-top:0}.abn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}'+
   '.abstep .abf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.abstep .abf select,.abstep .abf input{min-height:38px}.ablink{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F4F6FB;border-radius:12px;padding:12px}.ablink code{flex:1;min-width:200px;word-break:break-all;font-size:12.5px}';document.head.appendChild(s);}
 
-EX.aberturas=function(){abCss();var A=abDb().filter(function(a){return !a.excluida;});if(AB.sel){var s=A.filter(function(a){return a.id===AB.sel;})[0];if(s)return abDetalhe(s);AB.sel=null;}
+EX.aberturas=function(){abCss();if(real()&&!AB._sync){AB._sync=1;abDb().forEach(function(a){if(a.linkAtivo&&!a.excluida)abPub(a);});}var A=abDb().filter(function(a){return !a.excluida;});if(AB.sel){var s=A.filter(function(a){return a.id===AB.sel;})[0];if(s)return abDetalhe(s);AB.sel=null;}
   var hj=NX.today(),ativas=A.filter(function(a){return !abFim(a);}),minhas=ativas.filter(function(a){return a.resp===S.user.id;}),atras=ativas.filter(function(a){return abPrev(a)<hj;}),conc=A.filter(function(a){return abFim(a)&&String(a.concluidaEm||'').slice(0,7)===NX.ym();});
   var L=A.filter(function(a){if(AB.tp&&(a.proc||'abertura')!==AB.tp)return false;if(AB.f==='ativas'&&abFim(a))return false;if(AB.f==='minhas'&&(a.resp!==S.user.id||abFim(a)))return false;if(AB.f==='atrasadas'&&(abFim(a)||abPrev(a)>=hj))return false;if(AB.f==='concluidas'&&!abFim(a))return false;return !AB.q||(a.empresa+' '+a.contato).toLowerCase().indexOf(AB.q.toLowerCase())>-1;}).sort(function(x,y){return abPrev(x)<abPrev(y)?-1:1;});
   var opts=abStaff().map(function(s){return '<option value="'+s.id+'"'+(s.id===abRespPadrao()?' selected':'')+'>'+e(s.nome)+'</option>';}).join('');
@@ -3137,6 +3137,6 @@ var _shAB=shell;shell=function(active,html){_shAB(active,html);try{var n=abDb().
 
 })();
 </script>
-<script src="/assets/mobile.js?v=202612281916"></script>
+<script src="/assets/mobile.js?v=202612281918"></script>
 </body>
 </html>
