@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0B1640">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/portal.css?v=202612281910">
+<link rel="stylesheet" href="/assets/portal.css?v=202612281916">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -27,15 +27,15 @@
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/assets/store.js?v=202612281910"></script>
-<script src="/assets/auth.js?v=202612281910"></script>
-<script src="/assets/sync.js?v=202612281910"></script>
-<script src="/assets/explorer.js?v=202612281910"></script>
-<script src="/assets/fin-export.js?v=202612281910"></script>
-<script src="/assets/blog.js?v=202612281910"></script>
-<script src="/assets/analise.js?v=202612281910"></script>
-<script src="/assets/relatorios.js?v=202612281910"></script>
-<script src="/assets/nfse.js?v=202612281910"></script>
+<script src="/assets/store.js?v=202612281916"></script>
+<script src="/assets/auth.js?v=202612281916"></script>
+<script src="/assets/sync.js?v=202612281916"></script>
+<script src="/assets/explorer.js?v=202612281916"></script>
+<script src="/assets/fin-export.js?v=202612281916"></script>
+<script src="/assets/blog.js?v=202612281916"></script>
+<script src="/assets/analise.js?v=202612281916"></script>
+<script src="/assets/relatorios.js?v=202612281916"></script>
+<script src="/assets/nfse.js?v=202612281916"></script>
 <script>
 (function(){
 var db=NX.load(), e=NX.esc, S={sel:null,tab:'arquivos',month:NX.ym(),user:null};
@@ -2539,7 +2539,7 @@ var CRM_PERDA=['Preço','Fechou com outro escritório','Sem resposta','Sem inter
 var CRM={tab:'funil',q:'',resp:'',orig:'',et:'',mes:'',tudo:false};
 function crmDb(){db.crm=db.crm||{};var C=db.crm;C.leads=C.leads||[];C.orig=C.orig||['Instagram','Indicação','Site','WhatsApp','Google','TikTok','YouTube','Evento','Prospecção ativa','Parceiro','Outro'];return C;}
 function crmEt(k){return CRM_ET.filter(function(x){return x[0]===k;})[0]||CRM_ET[0];}
-function crmServ(){return PLANOS_CAD.concat(['Abertura de empresa','Alteração contratual','Baixa de empresa','Regularização empresarial','Certificado digital','Registro de marca','IRPF','Serviço avulso']);}
+function crmServ(){return PLANOS_CAD.filter(function(p){return !/ PF /.test(p+' ');}).concat(['Abertura de empresa','Alteração contratual','Baixa de empresa','Regularização empresarial','Certificado digital','Registro de marca','IRPF','Serviço avulso']);}
 function crmAtiv(l,tipo,texto){l.ativ=l.ativ||[];l.ativ.push({id:NX.uid(),tipo:tipo,texto:texto,em:new Date().toISOString(),por:S.user.nome});}
 function crmAtivo(l){return l.etapa!=='ganho'&&l.etapa!=='perdido'&&!l.excluido;}
 function crmIdx(k){return CRM_ET.findIndex(function(x){return x[0]===k;});}
@@ -2553,32 +2553,55 @@ function crmMover(l,et,after,aceito){if(l.etapa===et)return;if(et==='perdido'){c
   if(et==='ganho'&&!l.clienteId){if(confirm('Lead ganho! Cadastrar como cliente agora e iniciar o onboarding?')){crmConverter(l);return;}}(after||EX.crm)();}
 function crmPerder(l,after){openDlg('<h2>Lead perdido: '+e(l.empresa||l.nome)+'</h2><div class="grid"><label>Motivo<select name="m" required><option value="">—</option>'+CRM_PERDA.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select></label><label style="grid-column:1/-1">Detalhe (opcional)<textarea name="d"></textarea></label></div><p class="help">O motivo entra nos indicadores para melhorar a abordagem.</p>',function(fd){l.etapa='perdido';l.etapaEm=NX.today();l.perdaMotivo=fd.get('m');l.perdaDet=String(fd.get('d')||'').trim();l.perdidoEm=NX.today();crmAtiv(l,'Etapa','Perdido — '+l.perdaMotivo+(l.perdaDet?': '+l.perdaDet:''));logEq('Perdeu lead',(l.empresa||l.nome)+' · '+l.perdaMotivo,null);persist();(after||EX.crm)();return true;});}
 function crmConverter(l){S.leadConv=l.id;clientDialog();var put=function(id,v){var i=document.getElementById('cd_'+id);if(i&&v)i.value=v;};
-  put('nome',l.empresa||l.nome);put('doc',l.doc);put('email',l.email);put('tel',l.tel);put('cidade',l.cidade);put('resp',l.nome);var pl=document.querySelector('#dlgForm [name=plano]');if(pl&&PLANOS_CAD.indexOf(l.servico)>-1)pl.value=l.servico;
+  put('nome',l.empresa||l.nome);put('doc',l.doc);put('email',l.email);put('tel',l.tel);put('cidade',l.cidade);put('resp',l.nome);var pl=document.querySelector('#dlgForm [name=plano]');var plx=l.plano||l.servico;if(pl&&PLANOS_CAD.indexOf(plx)>-1)pl.value=plx;
   var h=document.querySelector('#dlgForm h2');if(h)h.insertAdjacentHTML('afterend','<p class="help" style="margin:-4px 0 10px;color:var(--blue2)">Dados trazidos do lead. Ao salvar, o lead fica como ganho e o onboarding começa automaticamente.</p>');
   if(l.doc&&String(l.doc).replace(/\D/g,'').length===14){var b=document.getElementById('cdBusca');if(b)b.click();}}
 /* chamado pelo cadastro de cliente (clientDialog) depois de criar o cliente */
 function crmPosCliente(c){var l=S.leadConv&&crmDb().leads.filter(function(x){return x.id===S.leadConv;})[0];S.leadConv=null;
   if(l){l.etapa='ganho';l.etapaEm=NX.today();l.ganhoEm=NX.today();l.clienteId=c.id;crmAtiv(l,'Convertido','Cliente cadastrado: '+c.nome);c.origemLead=l.origem||'';c.leadId=l.id;logEq('Converteu lead em cliente',c.nome,c.id);}
   if(!onbDb().lista.some(function(o){return o.cliente===c.id;})){onbIniciar(c,l);NX.toast('Onboarding iniciado para '+c.nome+'.');}}
+/* vários serviços por lead: mensal (honorário) e avulso */
+var CRM_PRECO={'Abertura de empresa':499,'Alteração contratual':499,'IRPF':300,'Certificado digital':199,'Registro de marca':1490};
+function crmSvTipo(n){return PLANOS_CAD.indexOf(n)>-1?'mensal':'avulso';}
+function crmSvLista(l){if(l&&l.servicos&&l.servicos.length)return l.servicos;var r=[];if(l&&l.servico){var ns=String(l.servico).split(' + ');ns.forEach(function(n,i){var t=crmSvTipo(n);r.push({id:NX.uid(),nome:n,tipo:t,valor:i===0?(t==='mensal'?l.valor||0:l.avulso||0):0});});
+  if(r.length===1&&r[0].tipo==='mensal'&&l.avulso)r.push({id:NX.uid(),nome:'Serviço avulso',tipo:'avulso',valor:l.avulso});if(r.length===1&&r[0].tipo==='avulso'&&l.valor)r.unshift({id:NX.uid(),nome:'Honorário mensal',tipo:'mensal',valor:l.valor});}return r;}
+function crmSvLinha(x){var ops=crmServ().slice();if(x.nome&&ops.indexOf(x.nome)<0)ops.unshift(x.nome);var v=x.valor?String((+x.valor).toFixed(2)).replace('.',','):'';
+  return '<div class="crsv-l" style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px"><label style="margin:0">Serviço<select name="sv_nome" data-svn><option value="">— escolha —</option>'+ops.map(function(o){return '<option'+(o===x.nome?' selected':'')+'>'+e(o)+'</option>';}).join('')+'</select></label>'+
+    '<label style="margin:0">Cobrança<select name="sv_tipo"><option value="mensal"'+(x.tipo==='mensal'?' selected':'')+'>Mensal</option><option value="avulso"'+(x.tipo!=='mensal'?' selected':'')+'>Avulso</option></select></label>'+
+    '<label style="margin:0">Valor (R$)<input name="sv_valor" inputmode="decimal" value="'+v+'" placeholder="0,00"></label><button type="button" class="btn b-line" data-svdel aria-label="Remover serviço" style="min-height:44px;padding:0">✕</button></div>';}
+function crmSvBox(l){var L=crmSvLista(l);if(!L.length)L=[{nome:'',tipo:'mensal',valor:0}];
+  return '<fieldset style="grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0"><legend style="font-weight:700;padding:0 6px">Serviços da proposta</legend><div id="crsv">'+L.map(crmSvLinha).join('')+'</div>'+
+    '<div class="row between" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn b-line" data-svadd>+ Adicionar serviço</button><small id="crsvt" style="color:var(--muted)">'+crmSvTotTxt(L)+'</small></div>'+
+    '<p class="help" style="margin:6px 0 0">Lance todos os serviços que o cliente vai contratar. Os de abertura, alteração, baixa ou regularização viram processos no Societário quando a negociação é aceita.</p></fieldset>';}
+function crmSvTotTxt(L){var m=0,a=0;L.forEach(function(x){if(x.tipo==='mensal')m+=+x.valor||0;else a+=+x.valor||0;});return 'Mensal: <b>'+NX.brl(m)+'</b> · Avulso: <b>'+NX.brl(a)+'</b>';}
+function crmSvLer(fd){var n=fd.getAll('sv_nome'),t=fd.getAll('sv_tipo'),v=fd.getAll('sv_valor'),r=[];n.forEach(function(x,i){x=String(x||'').trim();if(!x)return;r.push({id:NX.uid(),nome:x,tipo:t[i]==='mensal'?'mensal':'avulso',valor:nfNum(v[i])||0});});return r;}
+function crmSvSalvar(o,fd){var L=crmSvLer(fd);o.servicos=L;o.servico=L.map(function(x){return x.nome;}).join(' + ');var pl=L.filter(function(x){return PLANOS_CAD.indexOf(x.nome)>-1;})[0];o.plano=pl?pl.nome:'';
+  o.valor=L.filter(function(x){return x.tipo==='mensal';}).reduce(function(s,x){return s+x.valor;},0);o.avulso=L.filter(function(x){return x.tipo!=='mensal';}).reduce(function(s,x){return s+x.valor;},0);}
+function crmSvRecalc(){var box=document.getElementById('crsv'),t=document.getElementById('crsvt');if(!box||!t)return;var L=[].map.call(box.querySelectorAll('.crsv-l'),function(r){return {tipo:r.querySelector('[name=sv_tipo]').value,valor:nfNum(r.querySelector('[name=sv_valor]').value)||0};});t.innerHTML=crmSvTotTxt(L);}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-svadd],[data-svdel]');if(!a)return;var box=document.getElementById('crsv');if(!box)return;ev.preventDefault();
+  if(a.hasAttribute('data-svadd')){box.insertAdjacentHTML('beforeend',crmSvLinha({nome:'',tipo:'avulso',valor:0}));var s2=box.lastElementChild.querySelector('select');if(s2)s2.focus();}
+  else{var r=a.closest('.crsv-l');if(box.querySelectorAll('.crsv-l').length>1)r.remove();else{r.querySelector('[name=sv_nome]').value='';r.querySelector('[name=sv_valor]').value='';}}crmSvRecalc();});
+document.addEventListener('change',function(ev){var t=ev.target;if(!t.closest||!t.closest('#crsv'))return;if(t.hasAttribute('data-svn')){var r=t.closest('.crsv-l');r.querySelector('[name=sv_tipo]').value=crmSvTipo(t.value);var vi=r.querySelector('[name=sv_valor]');if(!vi.value&&CRM_PRECO[t.value])vi.value=String(CRM_PRECO[t.value].toFixed(2)).replace('.',',');}crmSvRecalc();});
+document.addEventListener('input',function(ev){if(ev.target.closest&&ev.target.closest('#crsv'))crmSvRecalc();});
 function crmDlg(l,after){var C=crmDb(),ed=!!l;l=l||{etapa:'novo',resp:S.user.id,origem:'',proxData:NX.today()};var mk=mkDb();
   var sel=function(n,ops,v,vazio){return '<select name="'+n+'">'+(vazio?'<option value="">'+vazio+'</option>':'')+ops.map(function(o){var k=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return '<option value="'+e(k)+'"'+(v===k?' selected':'')+'>'+e(t)+'</option>';}).join('')+'</select>';};
   var pubs=mk.posts.filter(function(p){return p.status==='pub'||p.status==='agend';}).sort(function(a,b){return (a.pub||'')<(b.pub||'')?1:-1;}).slice(0,60);
   openDlg('<h2>'+(ed?'Lead: '+e(l.empresa||l.nome):'Novo lead')+'</h2><div class="grid"><label>Nome do contato<input name="nome" required value="'+e(l.nome||'')+'"></label><label>Empresa<input name="empresa" value="'+e(l.empresa||'')+'" placeholder="Se ainda não tem empresa, deixe em branco"></label><label>CNPJ / CPF<input name="doc" value="'+e(l.doc||'')+'"></label><label>Telefone / WhatsApp<input name="tel" value="'+e(l.tel||'')+'"></label><label>E-mail<input name="email" type="email" value="'+e(l.email||'')+'"></label><label>Cidade / UF<input name="cidade" value="'+e(l.cidade||'')+'"></label>'+
     '<label>Origem'+sel('origem',C.orig,l.origem,'— escolha —')+'</label><label>Veio de qual conteúdo? (opcional)'+sel('post',pubs.map(function(p){return [p.id,(p.pub?NX.fdate(p.pub).slice(0,5)+' · ':'')+p.titulo];}),l.post||'','—')+'</label>'+
-    '<label>Interesse'+sel('servico',crmServ(),l.servico,'—')+'</label><label>Honorário mensal previsto (R$)<input name="valor" inputmode="decimal" value="'+(l.valor?String(l.valor.toFixed(2)).replace('.',','):'')+'"></label><label>Serviço avulso previsto (R$)<input name="avulso" inputmode="decimal" value="'+(l.avulso?String(l.avulso.toFixed(2)).replace('.',','):'')+'"></label><label>Avulso em quantas parcelas<input name="avParcelas" inputmode="numeric" value="'+(l.avParcelas||'')+'" placeholder="1"></label><label>Quem indicou / detalhe da origem<input name="indicadoPor" value="'+e(l.indicadoPor||'')+'" placeholder="Ex.: Fulano do BNI"></label><label>Contrato assinado em<input type="date" name="contratoEm" value="'+e(l.contratoEm||'')+'"></label>'+
+    crmSvBox(l)+'<label>Avulso em quantas parcelas<input name="avParcelas" inputmode="numeric" value="'+(l.avParcelas||'')+'" placeholder="1"></label><label>Quem indicou / detalhe da origem<input name="indicadoPor" value="'+e(l.indicadoPor||'')+'" placeholder="Ex.: Fulano do BNI"></label><label>Contrato assinado em<input type="date" name="contratoEm" value="'+e(l.contratoEm||'')+'"></label>'+
     '<label>Responsável'+sel('resp',db.staff.map(function(s){return [s.id,s.nome];}),l.resp)+'</label><label>Etapa'+sel('etapa',CRM_ET.filter(function(x){return x[0]!=='perdido';}).map(function(x){return [x[0],x[1]];}),l.etapa==='perdido'?'novo':l.etapa)+'</label>'+
     '<label>Próxima ação<input name="prox" value="'+e(l.prox||'')+'" placeholder="Ex.: ligar para apresentar a proposta"></label><label>Data da próxima ação<input type="date" name="proxData" value="'+e(l.proxData||'')+'"></label><label style="grid-column:1/-1">Observações<textarea name="obs">'+e(l.obs||'')+'</textarea></label></div>'+
     (ed?'<fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 10px"><legend style="font-weight:700;padding:0 6px">Histórico de contatos</legend><div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px"><label style="max-width:180px">Tipo<select id="crat">'+CRM_ATIV.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select></label><label style="flex:1;min-width:200px">O que aconteceu<input id="crtx" placeholder="Ex.: pediu proposta do plano SN PRO"></label><button type="button" class="btn b-line" id="cradd">Registrar</button></div>'+
       ((l.ativ||[]).length?'<div style="max-height:200px;overflow:auto">'+l.ativ.slice().reverse().map(function(a){return '<div class="list-item" style="font-size:13px;padding:6px 0"><span><b>'+e(a.tipo)+'</b> · '+e(a.texto)+'</span><small>'+NX.ftime(a.em)+' · '+e(a.por)+'</small></div>';}).join('')+'</div>':'<p class="help" style="margin:0">Nenhum contato registrado.</p>')+'</fieldset>'+
-      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">'+(l.clienteId?'<a class="btn b-line" href="#/clientes/'+l.clienteId+'">Abrir cliente</a>':'<button type="button" class="btn b-blue" id="crconv">Ganhou: cadastrar cliente</button>')+(l.etapa!=='perdido'&&!l.clienteId?'<button type="button" class="btn b-line" id="crperd" style="color:var(--bad)">Marcar como perdido</button>':'')+(l.etapa==='perdido'?'<span class="tag bad">Perdido: '+e(l.perdaMotivo||'')+'</span>':'')+'<button type="button" class="btn b-text" id="crdel" style="color:var(--bad);margin-left:auto">Excluir lead</button></div>':''),
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">'+(l.clienteId?'<a class="btn b-line" href="#/clientes/'+l.clienteId+'">Abrir cliente</a>':'<button type="button" class="btn b-blue" id="crconv">Ganhou: cadastrar cliente</button>')+(l.etapa!=='perdido'&&!l.clienteId?'<button type="button" class="btn b-line" id="crperd" style="color:var(--bad)">Marcar como perdido</button>':'')+(l.etapa==='perdido'?'<span class="tag bad">Perdido: '+e(l.perdaMotivo||'')+'</span>':'')+(crmAtivo(l)?'<button type="button" class="btn b-line" id="crsoc">'+(abDoLeadIds(l.id).length?'Ver no Societário':'Enviar para o Societário')+'</button>':'')+'<button type="button" class="btn b-text" id="crdel" style="color:var(--bad);margin-left:auto">Excluir lead</button></div>':''),
     function(fd){var num=function(k){return nfNum(fd.get(k))||0;},o=ed?l:{id:NX.uid(),criado:NX.today(),criadoPor:S.user.nome,ativ:[]};var etA=o.etapa;
-      ['nome','empresa','doc','tel','email','cidade','origem','post','servico','resp','prox','proxData','obs','indicadoPor','contratoEm'].forEach(function(k){o[k]=String(fd.get(k)||'').trim();});o.valor=num('valor');o.avulso=num('avulso');o.avParcelas=+fd.get('avParcelas')||'';var et=fd.get('etapa');
-      if(!ed){o.etapa=et==='ganho'?'novo':et;o.etapaEm=NX.today();crmAtiv(o,'Criado','Lead cadastrado'+(o.origem?' · origem '+o.origem:''));C.leads.push(o);logEq('Cadastrou lead',o.empresa||o.nome,null);persist();if(et==='ganho'){dlg.close();crmMover(o,'ganho',after);return false;}}
+      ['nome','empresa','doc','tel','email','cidade','origem','post','resp','prox','proxData','obs','indicadoPor','contratoEm'].forEach(function(k){o[k]=String(fd.get(k)||'').trim();});crmSvSalvar(o,fd);o.avParcelas=+fd.get('avParcelas')||'';var et=fd.get('etapa');
+      if(!ed){o.etapa=et==='ganho'?'novo':et;o.etapaEm=NX.today();crmAtiv(o,'Criado','Lead cadastrado'+(o.origem?' · origem '+o.origem:''));C.leads.push(o);logEq('Cadastrou lead',o.empresa||o.nome,null);persist();if(o.etapa==='andam'){if(!o.aceiteEm)o.aceiteEm=NX.today();try{abDoLead(o);}catch(x){}}if(et==='ganho'){dlg.close();crmMover(o,'ganho',after);return false;}}
       else{logEq('Alterou lead',o.empresa||o.nome,null);if(et!==etA&&etA!=='perdido'){persist();dlg.close();crmMover(o,et,after);return false;}persist();}
       (after||EX.crm)();return true;});
   if(!ed)return;var g=function(id){return document.getElementById(id);};
   g('cradd').onclick=function(){var t=g('crtx').value.trim();if(!t){NX.toast('Escreva o que aconteceu.');return;}crmAtiv(l,g('crat').value,t);persist();dlg.close();crmDlg(l,after);};
-  if(g('crconv'))g('crconv').onclick=function(){dlg.close();crmConverter(l);};if(g('crperd'))g('crperd').onclick=function(){dlg.close();crmPerder(l,after);};
+  if(g('crconv'))g('crconv').onclick=function(){dlg.close();crmConverter(l);};if(g('crsoc'))g('crsoc').onclick=function(){var ja=abDoLeadIds(l.id);dlg.close();if(!ja.length){if(crmIdx(l.etapa)<crmIdx('andam')){crmMover(l,'andam',after,true);}else{abDoLead(l);persist();}ja=abDoLeadIds(l.id);}if(ja.length){AB.sel=ja[0].id;location.hash='#/aberturas';if(location.hash==='#/aberturas')EX.aberturas();}};if(g('crperd'))g('crperd').onclick=function(){dlg.close();crmPerder(l,after);};
   g('crdel').onclick=function(){if(!confirm('Excluir o lead "'+(l.empresa||l.nome)+'"?'))return;l.excluido=new Date().toISOString();logEq('Excluiu lead',l.empresa||l.nome,null);persist();dlg.close();(after||EX.crm)();};}
 function crmCard(l){var et=crmEt(l.etapa),t=NX.today(),lateA=crmAtivo(l)&&l.proxData&&l.proxData<t,dias=l.etapaEm?Math.floor((new Date(t+'T12:00:00')-new Date(l.etapaEm+'T12:00:00'))/864e5):0;
   return '<div class="kcard crm-c" draggable="true" data-lead="'+l.id+'" style="border-left:4px solid '+et[2]+'"><button class="btn b-text" data-ld="'+l.id+'" style="padding:0;justify-content:flex-start;min-height:0;text-align:left"><b>'+e(l.empresa||l.nome)+'</b></button>'+(l.empresa?'<small style="color:var(--muted)">'+e(l.nome)+'</small>':'')+
@@ -2992,8 +3015,9 @@ var AB_TIPOS={abertura:{nome:'Abertura',titulo:'Abertura de empresa',etapas:[['d
 var AB_ETAPAS=AB_TIPOS.abertura.etapas;
 function abTp(a){return AB_TIPOS[(a&&a.proc)||'abertura']||AB_TIPOS.abertura;}
 function abProcDoServ(t){t=String(t||'');return /baixa|encerra/i.test(t)?'baixa':/regulariz/i.test(t)?'regularizacao':/altera/i.test(t)?'alteracao':'abertura';}
-function abDoLeadId(id){return abDb().filter(function(a){return a.leadId===id&&!a.excluida;})[0];}
-function abLeadBadge(l){var a=l&&abDoLeadId(l.id);if(!a)return '';var at=abAtual(a);return '<a href="#/aberturas" data-abgo="'+a.id+'" style="font-size:12px;font-weight:600;color:#0F766E;text-decoration:none;display:block;margin-top:2px">Societário · '+abTp(a).nome+' · '+abPct(a)+'%'+(at?' · '+e(at.nome):' · concluído')+' →</a>';}
+function abDoLeadIds(id){return abDb().filter(function(a){return a.leadId===id&&!a.excluida;});}
+function abDoLeadId(id){return abDoLeadIds(id)[0];}
+function abLeadBadge(l){if(!l)return '';return abDoLeadIds(l.id).map(function(a){var at=abAtual(a);return '<a href="#/aberturas" data-abgo="'+a.id+'" style="font-size:12px;font-weight:600;color:#0F766E;text-decoration:none;display:block;margin-top:2px">Societário · '+abTp(a).nome+' · '+abPct(a)+'%'+(at?' · '+e(at.nome):' · concluído')+' →</a>';}).join('');}
 document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-abgo]');if(!t)return;ev.preventDefault();AB.sel=t.getAttribute('data-abgo');if(location.hash==='#/aberturas')EX.aberturas();else location.hash='#/aberturas';},true);
 var AB_ST=[['pend','A fazer','#8D97B5'],['and','Em andamento','#0740EF'],['agu','Aguardando cliente','#B45309'],['org','Aguardando órgão público','#7B3FE4'],['ok','Concluída','#00A36C'],['na','Não se aplica','#A0A8BF']];
 var AB={f:'ativas',q:'',sel:null,tp:''};
@@ -3029,10 +3053,11 @@ function abNova(o){var A=abDb(),ini=o.inicio||NX.today();
   A.push(a);abHist(a,abTp(a).titulo+' criada'+(o.leadId?' a partir do lead':'')+' · responsável: '+((staffBy(a.resp)||{}).nome||''));abGarantirTarefa(a);
   logEq('Criou processo societário',abTp(a).titulo+' · '+a.empresa+' · resp. '+((staffBy(a.resp)||{}).nome||''),null);persist();abPub(a);return a;}
 /* automático: lead foi para "Em andamento (societário)" */
-function abDoLead(l){if(!l||abDb().some(function(a){return a.leadId===l.id&&!a.excluida;}))return null;
-  var a=abNova({proc:abProcDoServ((l.servico||'')+' '+(l.obs||'')),cnpj:l.doc||'',empresa:l.empresa||l.nome,contato:l.nome,tel:l.tel,email:l.email,cidade:l.cidade,leadId:l.id});
-  crmAtiv(l,'Societário',abTp(a).titulo+' iniciada no Societário · responsável: '+((staffBy(a.resp)||{}).nome||''));persist();
-  NX.toast(abTp(a).titulo+' criada no Societário e enviada para '+((staffBy(a.resp)||{}).nome||'o responsável')+'.');return a;}
+function abDoLead(l){if(!l)return null;var ja=abDoLeadIds(l.id).map(function(a){return a.proc||'abertura';}),soc=(l.servicos&&l.servicos.length?l.servicos.map(function(x){return x.nome;}):[l.servico||'']).filter(function(n){return /abertura|altera|baixa|encerra|regulariz/i.test(n);}).map(abProcDoServ);
+  if(!soc.length){if(ja.length)return null;soc=[abProcDoServ((l.servico||'')+' '+(l.obs||''))];}
+  var feitos=[];soc.filter(function(k,i){return soc.indexOf(k)===i&&ja.indexOf(k)<0;}).forEach(function(k){var a=abNova({proc:k,cnpj:l.doc||'',empresa:l.empresa||l.nome,contato:l.nome,tel:l.tel,email:l.email,cidade:l.cidade,leadId:l.id});
+    crmAtiv(l,'Societário',abTp(a).titulo+' iniciada no Societário · responsável: '+((staffBy(a.resp)||{}).nome||''));feitos.push(a);});
+  if(!feitos.length)return null;persist();NX.toast((feitos.length===1?abTp(feitos[0]).titulo+' criada':feitos.length+' processos criados')+' no Societário e enviado(s) para '+((staffBy(feitos[0].resp)||{}).nome||'o responsável')+'.');return feitos[0];}
 if(typeof crmMover==='function'){var _crmMvAB=crmMover;crmMover=function(l,et,after,aceito){var antes=l.etapa;_crmMvAB(l,et,after,aceito);if(et==='andam'&&l.etapa==='andam'&&antes!=='andam'){try{if(abDoLead(l))(after||EX.crm)();}catch(x){console.warn(x);}}};}
 
 function abCard(a){var at=abAtual(a),p=abPct(a),prev=abPrev(a),atras=!abFim(a)&&prev<NX.today(),r=staffBy(a.resp)||{};
@@ -3060,7 +3085,7 @@ EX.aberturas=function(){abCss();var A=abDb().filter(function(a){return !a.exclui
   g('abq').oninput=function(ev){AB.q=ev.target.value;clearTimeout(AB._t);AB._t=setTimeout(function(){EX.aberturas();var i=g('abq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},300);};
   root.querySelectorAll('[data-abo]').forEach(function(b){b.onclick=function(){AB.sel=b.getAttribute('data-abo');EX.aberturas();window.scrollTo(0,0);};});
   g('abrps').onclick=function(){db.abertCfg.resp=g('abrp').value;logEq('Definiu responsável padrão do Societário',(staffBy(db.abertCfg.resp)||{}).nome||'',null);persist();NX.toast('Responsável padrão salvo.');};
-  g('abnew').onclick=function(){openDlg('<h2>Novo processo societário</h2><div class="grid"><label style="grid-column:1/-1">Tipo de processo<select name="proc" required><option value="abertura">Abertura de empresa</option><option value="alteracao">Alteração contratual</option><option value="baixa">Baixa de empresa</option><option value="regularizacao">Regularização empresarial</option></select></label><label style="grid-column:1/-1">Vincular a um lead do comercial<select name="lead"><option value="">— Nenhum: criar um lead novo no comercial —</option>'+crmDb().leads.filter(function(l){return crmAtivo(l)&&!abDoLeadId(l.id);}).map(function(l){return '<option value="'+l.id+'">'+e(l.empresa||l.nome)+' · '+e(crmEt(l.etapa)[1])+'</option>';}).join('')+'</select></label><label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" name="novoLead" checked style="width:auto;min-height:auto"> Sem lead escolhido, registrar no comercial (etapa Em andamento) para entrar nos números de vendas</label><label style="grid-column:1/-1">Nome da empresa (na abertura, pode ser o nome provisório)<input name="empresa" required></label><label>CNPJ (alteração, baixa ou regularização)<input name="cnpj" inputmode="numeric"></label><label>Valor cobrado (R$, opcional)<input name="valor" inputmode="decimal" placeholder="Ex.: 499"></label><label>Cliente / contato<input name="contato"></label><label>Telefone<input name="tel"></label><label>E-mail<input name="email" type="email"></label><label>Cidade / UF<input name="cidade"></label><label>Natureza jurídica<select name="tipo"><option value="">—</option><option>Sociedade Limitada (LTDA)</option><option>Sociedade Limitada Unipessoal (SLU)</option><option>Empresário Individual (EI)</option><option>Sociedade Simples</option><option>Outro</option></select></label><label>Início<input name="inicio" type="date" value="'+NX.today()+'"></label><label>Responsável<select name="resp">'+opts+'</select></label></div>',
+  g('abnew').onclick=function(){openDlg('<h2>Novo processo societário</h2><div class="grid"><label style="grid-column:1/-1">Tipo de processo<select name="proc" required><option value="abertura">Abertura de empresa</option><option value="alteracao">Alteração contratual</option><option value="baixa">Baixa de empresa</option><option value="regularizacao">Regularização empresarial</option></select></label><label style="grid-column:1/-1">Vincular a um lead do comercial<select name="lead"><option value="">— Nenhum: criar um lead novo no comercial —</option>'+crmDb().leads.filter(function(l){return crmAtivo(l);}).map(function(l){return '<option value="'+l.id+'">'+e(l.empresa||l.nome)+' · '+e(crmEt(l.etapa)[1])+'</option>';}).join('')+'</select></label><label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;font-weight:500"><input type="checkbox" name="novoLead" checked style="width:auto;min-height:auto"> Sem lead escolhido, registrar no comercial (etapa Em andamento) para entrar nos números de vendas</label><label style="grid-column:1/-1">Nome da empresa (na abertura, pode ser o nome provisório)<input name="empresa" required></label><label>CNPJ (alteração, baixa ou regularização)<input name="cnpj" inputmode="numeric"></label><label>Valor cobrado (R$, opcional)<input name="valor" inputmode="decimal" placeholder="Ex.: 499"></label><label>Cliente / contato<input name="contato"></label><label>Telefone<input name="tel"></label><label>E-mail<input name="email" type="email"></label><label>Cidade / UF<input name="cidade"></label><label>Natureza jurídica<select name="tipo"><option value="">—</option><option>Sociedade Limitada (LTDA)</option><option>Sociedade Limitada Unipessoal (SLU)</option><option>Empresário Individual (EI)</option><option>Sociedade Simples</option><option>Outro</option></select></label><label>Início<input name="inicio" type="date" value="'+NX.today()+'"></label><label>Responsável<select name="resp">'+opts+'</select></label></div>',
     function(fd){var lid=fd.get('lead'),C=crmDb(),ld=lid&&C.leads.filter(function(x){return x.id===lid;})[0],emp=String(fd.get('empresa')).trim(),proc=fd.get('proc'),val=parseFloat(String(fd.get('valor')||'').replace(/\./g,'').replace(',','.'))||0;
       if(!ld&&fd.get('novoLead')){var hj=NX.today();ld={id:NX.uid(),criado:hj,criadoPor:S.user.nome,ativ:[],nome:String(fd.get('contato')||'').trim()||emp,empresa:emp,tel:fd.get('tel')||'',email:fd.get('email')||'',cidade:fd.get('cidade')||'',doc:String(fd.get('cnpj')||'').trim(),origem:'Outro',servico:AB_TIPOS[proc].titulo,etapa:'andam',etapaEm:hj,aceiteEm:hj,resp:S.user.id,obs:'Criado pelo Societário'};if(val)ld.avulso=val;crmAtiv(ld,'Criação','Lead criado a partir do Societário');C.leads.push(ld);}
       var a=abNova({proc:proc,cnpj:String(fd.get('cnpj')||'').trim(),empresa:emp,contato:fd.get('contato'),tel:fd.get('tel'),email:fd.get('email'),cidade:fd.get('cidade'),tipo:fd.get('tipo'),inicio:fd.get('inicio'),resp:fd.get('resp'),leadId:ld?ld.id:null});
@@ -3112,6 +3137,6 @@ var _shAB=shell;shell=function(active,html){_shAB(active,html);try{var n=abDb().
 
 })();
 </script>
-<script src="/assets/mobile.js?v=202612281910"></script>
+<script src="/assets/mobile.js?v=202612281916"></script>
 </body>
 </html>
