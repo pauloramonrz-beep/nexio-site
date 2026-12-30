@@ -393,3 +393,10 @@ input,select,textarea{border-radius:10px}
   html.pwa .mtop{box-shadow:none}
   html.pwa .mtab::after{display:none}
 }
+
+/* Sem rolagem lateral; cabeçalho de cartão com título e link na mesma linha */
+html,body{overflow-x:hidden}
+.card>.row.between:first-child:has(>h2):has(>a,>button){flex-wrap:nowrap!important;align-items:center;gap:10px}
+.card>.row.between:first-child:has(>h2)>h2{flex:1;min-width:0}
+.card>.row.between:first-child:has(>h2)>a,.card>.row.between:first-child:has(>h2)>button{flex:none;white-space:nowrap}
+.list-item>div:first-child{min-width:0;overflow-wrap:anywhere}.list-item>.btn,.list-item>.row{flex:none}
