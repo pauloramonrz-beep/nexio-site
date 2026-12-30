@@ -3,6 +3,9 @@
   /* No Safari/Chrome (fora do app instalado) a página não vai por baixo da barra de status: evita o topo apagado. */
   var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(!instalado){var vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1');}
+  /* App instalado (tela inicial do iPhone): o conteúdo rola só entre as barras, sem passar por baixo da barra de status nem abaixo dos atalhos. */
+  if(instalado){document.documentElement.classList.add('pwa');
+    var _sc=window.scrollTo.bind(window);window.scrollTo=function(x,y){var ap=document.querySelector('.app');if(ap&&matchMedia('(max-width:760px)').matches){if(typeof x==='object')ap.scrollTo(x);else ap.scrollTo(x||0,y||0);}else _sc.apply(window,arguments);};}
   var area=location.pathname.indexOf('/portal')===0?'portal':'admin';
   var ATALHOS={admin:['painel','agenda','clientes','mensagens'],portal:['inicio','arquivos','mensagens','notas','financeiro']};
   var MENU='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';

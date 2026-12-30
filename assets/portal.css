@@ -384,3 +384,12 @@ input,select,textarea{border-radius:10px}
 .hero .hb i{display:block;height:100%;background:linear-gradient(90deg,#13B5C8,#22C98B)}
 .hero a:focus-visible{outline:3px solid #7CF0D8;outline-offset:2px}
 @media(max-width:760px){.hero{padding:20px;border-radius:18px}.hero .ha{width:100%}.hero .ha a{flex:1 1 auto;justify-content:center}}
+
+/* App instalado no celular: conteúdo rola só entre a barra superior e os atalhos (evita topo embaçado e conteúdo aparecendo embaixo dos atalhos no iPhone) */
+@media(max-width:760px){
+  html.pwa,html.pwa body{height:100%;overflow:hidden;overscroll-behavior:none}
+  html.pwa body{background:#fff}
+  html.pwa .app,html.pwa .app.min{position:fixed;left:0;right:0;top:calc(56px + max(env(safe-area-inset-top),10px));bottom:calc(59px + env(safe-area-inset-bottom));padding:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--soft)}
+  html.pwa .mtop{box-shadow:none}
+  html.pwa .mtab::after{display:none}
+}
